@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RaviMetID Studio: Free LC-MS/MS Metabolite Identification Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/smiles-drawer@2.0.1/dist/smiles-drawer.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .font-mono, code, pre {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+  <!-- Top BioTransformer-Style Utility Bar + Brand Header -->
+  <div class="bg-slate-900 text-slate-200 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" data-top-nav="home" class="top-nav-btn px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white cursor-pointer">
+          Home
+        </button>
+        <button type="button" data-top-nav="browser" class="top-nav-btn px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+          Browser
+        </button>
+        <button type="button" data-top-nav="download" class="top-nav-btn px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+          Download
+        </button>
+        <button type="button" data-top-nav="about" class="top-nav-btn px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+          About
+        </button>
+        <button type="button" data-top-nav="contact" class="top-nav-btn px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer">
+          Contact
+        </button>
+      </div>
+      <div class="text-[11px] text-slate-400 hidden sm:block">
+        100% Free &amp; Open Browser Suite • Zero Paywalls
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Brand Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <!-- Custom Adaptive Benzene + MS/MS Spectrum Logo -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="46" height="46" fill="none" class="rounded-xl shadow-xs shrink-0" role="img" aria-label="RaviMetID Studio Logo">
+          <defs>
+            <linearGradient id="studioBrandGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4F46E5" />
+              <stop offset="100%" stop-color="#0EA5E9" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#0F172A" />
+          <polygon points="32,8 52.5,20 52.5,44 32,56 11.5,44 11.5,20" stroke="url(#studioBrandGrad)" stroke-width="3.6" stroke-linejoin="round" fill="#6366F1" fill-opacity="0.16" />
+          <line x1="20" y1="40" x2="44" y2="40" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" />
+          <line x1="23.5" y1="40" x2="23.5" y2="31" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" />
+          <line x1="29" y1="40" x2="29" y2="21.5" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" />
+          <line x1="35" y1="40" x2="35" y2="27" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" />
+          <line x1="40.5" y1="40" x2="40.5" y2="33.5" stroke="#34D399" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="52.5" cy="20" r="4.3" fill="#34D399" stroke="#0F172A" stroke-width="1.5" />
+        </svg>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+              RaviMetID Studio: Free LC-MS/MS Metabolite Identification Tool
+            </h1>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              100% Free • v1.0.0
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              58 Reaction Rules
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            By <span class="font-semibold text-slate-800">Ravi Adinarayan Somabattini</span> • Nov 30, 2026 • Client-Side HRMS Explorer, Expanded 2D Structure Renderer, MS/MS Neutral-Loss Matcher &amp; Formula Solver
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-export-csv" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+          Summary CSV (20261130)
+        </button>
+        <button id="btn-export-tsv" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
+          TSV
+        </button>
+        <button id="btn-export-json" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">
+          Snapshot JSON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Secondary Panels for Browser, Download, About & Contact -->
+  <div id="top-secondary-panels" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+    <!-- BROWSER PANEL -->
+    <section id="top-panel-browser" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-5">
+      <!-- 7-Tab Quick Directory Cards -->
+      <div class="space-y-2.5 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Studio Module Directory</span>
+          <h2 class="text-base font-bold text-slate-900">Quick-Jump Across All 7 RaviMetID Studio Tabs</h2>
+          <p class="text-xs text-slate-500">Overview of every analytical module in RaviMetID Studio — click any card to jump directly into that workspace tab</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <button type="button" data-browser-open-tab="explorer" class="browser-tab-card text-left p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition space-y-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-700">1. Metabolite Explorer &amp; MS/MS</span>
+              <span class="text-[10px] font-semibold text-slate-400">Open →</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Inspect parent &amp; metabolite m/z, ppm errors, 2D structures, CID peaks &amp; neutral-loss flags.</p>
+          </button>
+
+          <button type="button" data-browser-open-tab="predictor" class="browser-tab-card text-left p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition space-y-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-700">2. Pathway Predictor</span>
+              <span class="text-[10px] font-semibold text-slate-400">Open →</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Simulate CYP450, Phase II, EC-Based, Gut &amp; Abiotic pathways and promote hits to your table.</p>
+          </button>
+
+          <button type="button" data-browser-open-tab="sketcher" class="browser-tab-card text-left p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition space-y-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-700">3. SMILES Drawer</span>
+              <span class="text-[10px] font-semibold text-slate-400">Open →</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Render ACS-style 2D chemical structures from SMILES strings, edit scaffolds &amp; export SVG.</p>
+          </button>
+
+          <button type="button" data-browser-open-tab="elemental" class="browser-tab-card text-left p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition space-y-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-700">4. Elemental Formula</span>
+              <span class="text-[10px] font-semibold text-slate-400">Open →</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Compute exact [M+H]+ / [M-H]- masses, RDBE, ppm error &amp; solve formulas within ±5 ppm.</p>
+          </button>
+
+          <button type="button" data-browser-open-tab="matrix" class="browser-tab-card text-left p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition space-y-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-700">5. Cross-Matrix</span>
+              <span class="text-[10px] font-semibold text-slate-400">Open →</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Compare relative metabolite abundance (%) across Plasma, Urine, Feces &amp; Liver Tissue.</p>
+          </button>
+
+          <button type="button" data-browser-open-tab="rules" class="browser-tab-card text-left p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition space-y-1 cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-700">6. Reaction Rules &amp; Notes</span>
+              <span class="text-[10px] font-semibold text-slate-400">Open →</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Browse all 58 monoisotopic biotransformation mass shifts &amp; save compound research notes.</p>
+          </button>
+
+          <button type="button" data-browser-open-tab="expdata" class="browser-tab-card text-left p-3 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200 transition space-y-1 cursor-pointer sm:col-span-2 lg:col-span-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-800">7. Experimental MS/MS (.mgf / .mzML)</span>
+              <span class="text-[10px] font-semibold text-emerald-700">Open →</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">Upload real-time .mgf or .mzML files, match precursor m/z &amp; MS2 fragments against predicted metabolites, and sync directly into Explorer.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Compound &amp; Metabolite Browser</span>
+          <h2 class="text-base font-bold text-slate-900">Browse All Loaded Compounds &amp; Predicted Metabolites</h2>
+          <p class="text-xs text-slate-500">Filter across all active compounds, formulas, phases, or enzymes and jump directly to any metabolite in Explorer</p>
+        </div>
+        <input id="browser-global-search" type="text" placeholder="Search any compound, metabolite, SMILES, enzyme..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-72 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="overflow-x-auto max-h-96">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600 sticky top-0">
+            <tr>
+              <th class="py-2.5 px-4">Compound</th>
+              <th class="py-2.5 px-4">Metabolite</th>
+              <th class="py-2.5 px-4">Formula &amp; Δm/z</th>
+              <th class="py-2.5 px-4">Calc m/z</th>
+              <th class="py-2.5 px-4">Phase &amp; Enzyme</th>
+              <th class="py-2.5 px-4 text-right">Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="browser-all-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD PANEL -->
+    <section id="top-panel-download" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+      <div class="pb-3 border-b border-slate-100">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Downloads &amp; Offline Bundles</span>
+        <h2 class="text-base font-bold text-slate-900">Download Datasets, Reaction Rules &amp; Citation Metadata (20261130)</h2>
+        <p class="text-xs text-slate-500">Export formatted tables, snapshots, and rule libraries locally with no registration required</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="font-bold text-slate-900 text-sm">Active Compound Data Package</div>
+          <p class="text-slate-600">Download metabolite profiles, SMILES, HRMS errors, and cross-matrix abundances.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="dl-btn-csv" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Summary CSV</button>
+            <button id="dl-btn-tsv" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">Summary TSV</button>
+            <button id="dl-btn-matrix" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-800 text-white hover:bg-slate-900 cursor-pointer">Matrix CSV</button>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="font-bold text-slate-900 text-sm">58 Biotransformation Rules Library</div>
+          <p class="text-slate-600">Export the full 58-rule monoisotopic mass-shift table (CSV) for offline lookup or scripting.</p>
+          <div class="pt-1">
+            <button id="dl-btn-rules" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200 hover:bg-indigo-100 cursor-pointer">
+              Download 58 Rules (.CSV)
+            </button>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="font-bold text-slate-900 text-sm">Session Snapshot &amp; Citation</div>
+          <p class="text-slate-600">Save a JSON session snapshot including research notes or copy the software citation string.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="dl-btn-json" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">Snapshot JSON</button>
+            <button id="dl-btn-cite" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 cursor-pointer">Copy Citation</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT PANEL -->
+    <section id="top-panel-about" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6 space-y-5 text-xs">
+      <div class="pb-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">About Tool &amp; Author</span>
+          <h2 class="text-base font-bold text-slate-900">RaviMetID Studio: Free LC-MS/MS Metabolite Identification Tool</h2>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+          100% Free &amp; Open Browser Suite
+        </span>
+      </div>
+
+      <p class="text-slate-700 leading-relaxed">
+        <strong>RaviMetID Studio</strong> is a free, client-side LC-MS/MS metabolite identification, SMILES structure prediction &amp; 2D rendering, elemental composition, and cross-matrix profiling suite developed by <strong>Ravi Adinarayan Somabattini</strong> (v1.0.0, November 30, 2026). It combines 58 exact-mass biotransformation rules, GLORY/GLORYx-inspired SMILES motif &amp; CSV workflows, PubChem name-to-SMILES lookup, and MS/MS neutral-loss matching directly in your browser.
+      </p>
+
+      <!-- About Me: Career Journey Through Ph.D. -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">About Me • Academic &amp; Industry Journey</span>
+            <h3 class="text-sm font-extrabold text-slate-900 mt-0.5">
+              Ravi Adinarayan Somabattini — Ph.D. Scholar, Department of Natural Products (NIPER Kolkata)
+            </h3>
+            <p class="text-[11px] text-slate-600 mt-0.5">
+              Pharmaceutical Researcher • Hometown: <span class="font-semibold text-slate-800">Vasco Da Gama, Goa, India</span>
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <a href="https://scholar.google.com" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-indigo-800 border border-indigo-200 hover:bg-indigo-50">
+              Google Scholar
+            </a>
+            <a href="https://in.linkedin.com" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100">
+              LinkedIn
+            </a>
+            <a href="https://www.researchgate.net" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50">
+              ResearchGate
+            </a>
+          </div>
+        </div>
+
+        <!-- Career Timeline Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+            <div class="text-[10px] font-bold uppercase text-indigo-600">Current Doctoral Role</div>
+            <div class="font-bold text-slate-900">Ph.D. Research Scholar</div>
+            <div class="text-slate-700 font-medium">Department of Natural Products, National Institute of Pharmaceutical Education and Research (NIPER) Kolkata</div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pt-1">
+              Preclinical evaluation and development of phytopharmaceutical candidates for metabolic dysfunction-associated steatohepatitis (MASH / NASH), LC-QTOF metabolomics, proteomics, CYP inhibition, and HDI/DDI profiling.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+            <div class="text-[10px] font-bold uppercase text-emerald-700">Pharmaceutical Industry</div>
+            <div class="font-bold text-slate-900">Former Pharmaceutical Researcher</div>
+            <div class="text-slate-700 font-medium">Sanofi Healthcare India Pvt. Ltd.</div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pt-1">
+              Applied industrial analytical &amp; bioanalytical workflows, small-molecule characterization, and ICH-aligned method development and validation standards.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+            <div class="text-[10px] font-bold uppercase text-amber-700">Postgraduate Education (2018–2020)</div>
+            <div class="font-bold text-slate-900">M.S. (Pharm.)</div>
+            <div class="text-slate-700 font-medium">National Institute of Pharmaceutical Education and Research (NIPER)</div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pt-1">
+              Trained in natural product chemistry, mass spectrometry (LC-MS/MS), pharmacokinetics, network pharmacology, and molecular docking.
+            </p>
+          </div>
+        </div>
+
+        <!-- Core Research Focus & Skills Badges -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-800">Core Research Focus &amp; Bioanalytical Expertise:</div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200 font-semibold">LC-MS/MS &amp; QTOF Mass Spectrometry</span>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200 font-semibold">Metabolomics &amp; Proteomics</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-semibold">Pharmacokinetics &amp; CYP Inhibition</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 font-semibold">Herb-Drug &amp; Drug-Drug Interactions (HDI/DDI)</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-semibold">MASH / NASH Phytopharmaceuticals</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 font-semibold">ICH-Aligned Bioanalytical Validation</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-300 font-semibold">Network Pharmacology &amp; Molecular Docking</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-800">
+        Somabattini, R. A. (2026). RaviMetID Studio: Free LC-MS/MS Metabolite Identification Tool (v1.0.0) [Client-Side Software]. Department of Natural Products, NIPER Kolkata. 2026-11-30.
+      </div>
+    </section>
+
+    <!-- CONTACT PANEL -->
+    <section id="top-panel-contact" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4 text-xs">
+      <div class="pb-3 border-b border-slate-100">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Contact &amp; Collaboration</span>
+        <h2 class="text-base font-bold text-slate-900">Reach Out to Ravi Adinarayan Somabattini</h2>
+        <p class="text-slate-500">Share feedback, benchmark datasets, GLORYx/MS-DIAL workflows, or co-author/validation notes</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Your Name / Lab</label>
+            <input id="contact-sender-input" type="text" placeholder="e.g., Dr. A. Researcher — DMPK Lab" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Message / Feature Request</label>
+            <textarea id="contact-message-input" rows="3" placeholder="Write your message, bug report, or validation feedback..." class="w-full p-3 rounded-xl border border-slate-300"></textarea>
+          </div>
+          <button id="btn-send-contact-note" type="button" class="px-4 py-2 rounded-xl font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">
+            Save &amp; Copy Message Draft
+          </button>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-bold text-slate-900 text-sm">Researcher &amp; Project Attribution Details</div>
+          <div class="text-slate-700"><span class="font-semibold">Tool Name:</span> RaviMetID Studio: Free LC-MS/MS Metabolite Identification Tool</div>
+          <div class="text-slate-700"><span class="font-semibold">Author:</span> Ravi Adinarayan Somabattini, M.S. (Pharm.)</div>
+          <div class="text-slate-700"><span class="font-semibold">Affiliation:</span> Ph.D. Scholar, Dept. of Natural Products, NIPER Kolkata</div>
+          <div class="text-slate-700"><span class="font-semibold">Prior Experience:</span> Sanofi Healthcare India Pvt. Ltd.</div>
+          <div class="text-slate-700"><span class="font-semibold">Hometown:</span> Vasco Da Gama, Goa, India</div>
+          <div class="text-slate-700"><span class="font-semibold">Release Date:</span> November 30, 2026 (`20261130`)</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Main Workspace -->
+  <main id="home-main-workspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- GLORY / GLORYx-Style Compound Name (PubChem) & Direct SMILES Search Bar -->
+    <section class="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-900 text-white rounded-2xl border border-indigo-800/70 p-4 sm:p-5 shadow-sm space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            Instant Compound &amp; SMILES Search
+          </span>
+          <h2 class="text-sm sm:text-base font-bold text-white">
+            Search by Compound Name (PubChem Auto-SMILES) or Paste SMILES String
+          </h2>
+        </div>
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-indigo-100 border border-white/15 cursor-pointer transition">
+          <span>Upload GLORYx CSV</span>
+          <input id="gloryx-csv-file-input" type="file" accept=".csv,.tsv,.txt" class="hidden" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+        <div class="md:col-span-4">
+          <label for="global-compound-name" class="block text-[11px] font-semibold text-indigo-200 mb-1">
+            Compound Name (Auto-fetches SMILES via PubChem)
+          </label>
+          <div class="flex gap-1.5">
+            <input
+              id="global-compound-name"
+              type="text"
+              placeholder="e.g., Acetaminophen, Ibuprofen, Curcumin..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <button
+              id="btn-pubchem-lookup"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-white shrink-0 cursor-pointer transition"
+              title="Fetch Canonical SMILES from PubChem"
+            >
+              PubChem
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-5">
+          <label for="global-smiles-input" class="block text-[11px] font-semibold text-indigo-200 mb-1">
+            Canonical / Isomeric SMILES String
+          </label>
+          <input
+            id="global-smiles-input"
+            type="text"
+            placeholder="e.g., CC(=O)Nc1ccc(O)cc1"
+            class="w-full px-3 py-2 rounded-xl bg-white text-slate-900 font-mono text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          />
+        </div>
+
+        <div class="md:col-span-3">
+          <button
+            id="btn-run-smiles-search"
+            type="button"
+            class="w-full px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm cursor-pointer transition"
+          >
+            Search &amp; Predict Metabolites
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-indigo-200 pt-0.5">
+        <span class="font-semibold text-indigo-300 mr-1">Quick Test Queries:</span>
+        <button type="button" data-qname="Acetaminophen" data-qsmiles="CC(=O)Nc1ccc(O)cc1" class="quick-smiles-btn px-2.5 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium cursor-pointer">
+          Acetaminophen
+        </button>
+        <button type="button" data-qname="Ibuprofen" data-qsmiles="CC(C)Cc1ccc(C(C)C(=O)O)cc1" class="quick-smiles-btn px-2.5 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium cursor-pointer">
+          Ibuprofen
+        </button>
+        <button type="button" data-qname="Caffeine" data-qsmiles="Cn1cnc2c1c(=O)n(C)c(=O)n2C" class="quick-smiles-btn px-2.5 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium cursor-pointer">
+          Caffeine
+        </button>
+        <button type="button" data-qname="Warfarin" data-qsmiles="CC(=O)CC(c1ccccc1)c1c(O)c2ccccc2oc1=O" class="quick-smiles-btn px-2.5 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium cursor-pointer">
+          Warfarin
+        </button>
+      </div>
+    </section>
+
+    <!-- Compound Switcher & Parent Summary Strip -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 mr-1">Reference Compounds:</span>
+          <div id="compound-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="parent-summary-badges" class="flex flex-wrap items-center gap-2 text-xs font-mono"></div>
+      </div>
+    </section>
+
+    <!-- Primary Mode Tabs -->
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-tab="explorer" class="main-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-2xs cursor-pointer">
+        1. Metabolite Explorer &amp; MS/MS
+      </button>
+      <button type="button" data-tab="predictor" class="main-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+        2. Pathway Predictor
+      </button>
+      <button type="button" data-tab="sketcher" class="main-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+        3. SMILES Drawer
+      </button>
+      <button type="button" data-tab="elemental" class="main-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+        4. Elemental Formula
+      </button>
+      <button type="button" data-tab="matrix" class="main-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+        5. Cross-Matrix
+      </button>
+      <button type="button" data-tab="rules" class="main-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+        6. Reaction Rules &amp; Notes
+      </button>
+      <button type="button" data-tab="expdata" class="main-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-50 cursor-pointer">
+        7. Experimental MS/MS (.mgf / .mzML)
+      </button>
+    </div>
+
+    <!-- TAB 1: METABOLITE EXPLORER & MS/MS INSPECTOR -->
+    <section id="panel-explorer" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left 6 Columns: Metabolites Table -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="explorer-table-title" class="text-sm font-bold text-slate-900">Metabolite Profiling Table</h2>
+            <p class="text-[11px] text-slate-500">Click any metabolite row to inspect CID peaks, diagnostic neutral losses &amp; matrix profile</p>
+          </div>
+          <input id="metabolite-search" type="text" placeholder="Search metabolite, enzyme, formula..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+              <tr>
+                <th class="py-3 px-4">Code &amp; Metabolite</th>
+                <th class="py-3 px-4">Formula &amp; Δm/z</th>
+                <th class="py-3 px-4">Calc / Obs m/z</th>
+                <th class="py-3 px-4">Error (ppm)</th>
+                <th class="py-3 px-4">RT &amp; Phase</th>
+              </tr>
+            </thead>
+            <tbody id="metabolites-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right 6 Columns: Expanded Structure & MS/MS Inspector -->
+      <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Expanded 2D Structure &amp; MS/MS Inspector</span>
+            <h3 id="inspector-title" class="text-base font-extrabold text-slate-900 mt-0.5">Select a Metabolite</h3>
+            <p id="inspector-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-send-to-sketcher" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 cursor-pointer">
+              Open in Sketcher
+            </button>
+            <button id="btn-export-met-svg" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">
+              Export SVG
+            </button>
+          </div>
+        </div>
+
+        <!-- Expanded 2D Vector Structure Preview Box (min-h-[320px] with generous viewBox padding) -->
+        <div id="inspector-svg-wrap" class="bg-slate-50 rounded-2xl border border-slate-200 p-4 min-h-[320px] flex items-center justify-center overflow-hidden"></div>
+
+        <!-- Diagnostic Neutral Loss Flags -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Diagnostic Neutral Loss Flags</span>
+            <span class="text-[10px] font-mono text-slate-500">Tolerance: ±15 mDa</span>
+          </div>
+          <div id="inspector-nl-flags" class="space-y-1.5"></div>
+        </div>
+
+        <!-- CID MS/MS Product Ion Bars & Matrix Abundance -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <div class="space-y-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">CID MS/MS Product Ions</span>
+            <div id="inspector-ms2-bars" class="space-y-2"></div>
+          </div>
+          <div class="space-y-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Relative Matrix Abundance (%)</span>
+            <div id="inspector-matrix-bars" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 2: IN-SILICO PATHWAY PREDICTOR (BIOTRANSFORMER 3.0 WORKFLOW)
+         ================================================================== -->
+    <section id="panel-predictor" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">In-Silico Biotransformation Pathway Predictor</h2>
+            <p class="text-xs text-slate-500">Predict Phase I (CYP450), Phase II, EC-Based, Gut Microbial &amp; Abiotic products and promote candidates into your table</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-900 cursor-pointer">
+              <input id="pred-validation-toggle" type="checkbox" checked class="rounded text-indigo-600" />
+              Validation Filter (Prune Low-Probability Hits)
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Metabolism Module</label>
+            <select id="pred-module-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold bg-white">
+              <option value="AllHuman">AllHuman (Phase I + II + Gut)</option>
+              <option value="CYP450">CYP450 (Phase I)</option>
+              <option value="Phase II">Phase II Conjugation</option>
+              <option value="EC-Based">EC-Based (Non-CYP)</option>
+              <option value="Gut">Human Gut Microbial</option>
+              <option value="Abiotic">Abiotic Degradation</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Precursor [M+H]+ m/z</label>
+            <input id="pred-precursor-input" type="number" step="0.0001" value="391.1024" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Filter Reaction / Enzyme</label>
+            <input id="pred-filter-input" type="text" placeholder="e.g. Glucuronide, CYP3A4..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div class="flex items-end">
+            <button id="btn-sync-pred-drug" type="button" class="w-full px-3 py-2 rounded-xl font-bold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">
+              Sync Active Compound
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pt-2">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+              <tr>
+                <th class="py-3 px-4">Pred ID</th>
+                <th class="py-3 px-4">Predicted Pathway &amp; Formula Delta</th>
+                <th class="py-3 px-4">Module &amp; Enzyme</th>
+                <th class="py-3 px-4">Δm/z (Da)</th>
+                <th class="py-3 px-4">Predicted m/z</th>
+                <th class="py-3 px-4">Heuristic Score</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="predictor-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 3: SMILES CHEMICAL DRAWER & EXPANDED 2D STRUCTURE CANVAS
+         ================================================================== -->
+    <section id="panel-sketcher" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">SMILES Structure Previewer &amp; Expanded 2D Canvas</h2>
+            <p class="text-[11px] text-slate-500">Full-viewport vector rendering with generous margins so multi-ring scaffolds never clip</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-smiles="O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12" data-sname="Quercetin" class="preset-smi px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer">Quercetin</button>
+            <button type="button" data-smiles="O=C(O)Cc1ccccc1Nc1c(Cl)cccc1Cl" data-sname="Diclofenac" class="preset-smi px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer">Diclofenac</button>
+            <button type="button" data-smiles="Cc1ncc2n1-c1ccc(Cl)cc1C(c1ccccc1F)=NC2" data-sname="Midazolam" class="preset-smi px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer">Midazolam</button>
+            <button type="button" data-smiles="CC(C)c1c(C(=O)Nc2ccccc2O)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CCC(O)CC(O)CC(=O)O" data-sname="ortho-OH-Atorvastatin" class="preset-smi px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer">o-OH-Atorvastatin</button>
+            <button type="button" data-smiles="COC1=CC(=C(C2=C1OCO2)C3=C(C=C(C4=C3OCO4)OC)C(=O)OC)CO" data-sname="Bicyclol" class="preset-smi px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 cursor-pointer">Bicyclol</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="smiles-input" type="text" value="O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="btn-render-smiles" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">
+            Render 2D
+          </button>
+          <button id="btn-export-drawer-svg" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">
+            Export SVG
+          </button>
+        </div>
+
+        <!-- Large, roomy SVG canvas box (min-h-[420px]) -->
+        <div id="drawer-svg-box" class="bg-slate-50 rounded-2xl border border-slate-200 p-5 min-h-[420px] flex items-center justify-center overflow-hidden"></div>
+      </div>
+
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Structure Metadata &amp; SMILES Actions</h2>
+          <p class="text-[11px] text-slate-500">Copy canonical SMILES or apply to the active metabolite in the Explorer</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+          <div class="font-bold text-slate-800">Active SMILES String:</div>
+          <div id="drawer-smiles-readout" class="font-mono text-[11px] text-slate-600 break-all bg-white p-2.5 rounded-lg border border-slate-200"></div>
+          <div class="flex gap-2 pt-1">
+            <button id="btn-copy-smiles" type="button" class="flex-1 px-3 py-2 rounded-lg font-semibold bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 cursor-pointer">
+              Copy SMILES
+            </button>
+            <button id="btn-apply-smiles-met" type="button" class="flex-1 px-3 py-2 rounded-lg font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">
+              Apply to Active Met
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 4: ELEMENTAL COMPOSITION & PPM MASS ACCURACY CALCULATOR
+         ================================================================== -->
+    <section id="panel-elemental" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Elemental Formula &amp; Mass Error Calculator</h2>
+          <p class="text-[11px] text-slate-500">Calculate neutral exact mass, [M+H]+ / [M-H]- m/z, RDBE &amp; HRMS mass error in ppm</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Molecular Formula</label>
+            <input id="formula-calc-input" type="text" value="C18H16O9" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Observed [M+H]+ m/z</label>
+            <input id="formula-obs-mz" type="number" step="0.0001" value="377.0870" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+          </div>
+        </div>
+
+        <div id="formula-calc-result" class="p-4 rounded-xl bg-slate-900 text-white space-y-2 text-xs"></div>
+      </div>
+
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Exact-Mass Elemental Composition Solver (±5 ppm)</h2>
+          <p class="text-[11px] text-slate-500">Nitrogen-rule &amp; Senior valence filtered molecular formulas for measured [M+H]+ m/z</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Target [M+H]+ m/z</label>
+            <input id="solver-mz-input" type="number" step="0.0001" value="377.0870" class="px-3 py-2 rounded-xl border border-slate-300 font-mono w-44" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tolerance (ppm)</label>
+            <input id="solver-ppm-input" type="number" step="0.5" value="5.0" class="px-3 py-2 rounded-xl border border-slate-300 font-mono w-28" />
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-72">
+          <table class="w-full text-left border-collapse text-xs font-mono">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600 font-sans">
+              <tr>
+                <th class="py-2.5 px-3">Formula</th>
+                <th class="py-2.5 px-3">Theoretical [M+H]+</th>
+                <th class="py-2.5 px-3">Error (ppm)</th>
+                <th class="py-2.5 px-3">RDBE</th>
+              </tr>
+            </thead>
+            <tbody id="solver-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 5: CROSS-MATRIX COMPARTMENTAL STUDIO
+         ================================================================== -->
+    <section id="panel-matrix" class="hidden bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <h2 id="matrix-studio-title" class="text-sm font-bold text-slate-900">Cross-Matrix Compartmental Distribution</h2>
+          <p class="text-[11px] text-slate-500">Normalized relative abundance (%) across Plasma, Urine, Feces, and Liver Tissue</p>
+        </div>
+        <button id="btn-export-matrix-csv" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">
+          Export Matrix CSV (20261130)
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+            <tr>
+              <th class="py-3 px-4">Metabolite</th>
+              <th class="py-3 px-4">Pathway &amp; Enzyme</th>
+              <th class="py-3 px-4 text-center">Plasma (%)</th>
+              <th class="py-3 px-4 text-center">Urine (%)</th>
+              <th class="py-3 px-4 text-center">Feces (%)</th>
+              <th class="py-3 px-4 text-center">Liver Tissue (%)</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 6: BIOTRANSFORMATION REACTION RULES LIBRARY & RESEARCH NOTES
+         ================================================================== -->
+    <section id="panel-rules" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Biotransformation Reaction Rules Library</h2>
+            <p class="text-[11px] text-slate-500">Exact monoisotopic mass shifts (ΔDa), target functional moieties, and metabolic classifications</p>
+          </div>
+          <input id="rule-filter-input" type="text" placeholder="Filter rule, mass shift, or moiety..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-64" />
+        </div>
+        <div id="rules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs max-h-[460px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Collaborative Session Notes Scratchpad -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Compound Research &amp; Collaborative Notes</h3>
+            <p class="text-[11px] text-slate-500">Notes saved per compound dataset and bundled automatically into Snapshot JSON exports</p>
+          </div>
+          <button id="btn-save-notes" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">
+            Save Note
+          </button>
+        </div>
+        <textarea id="compound-notes-textarea" rows="3" placeholder="Record MS/MS elucidation notes, collaborator comments, or literature observations for the active compound..." class="w-full p-3 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 7: EXPERIMENTAL LC-MS/MS UPLOAD & REALTIME MATCHER (.mgf / .mzML)
+         ================================================================== -->
+    <section id="panel-expdata" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">In-Silico ↔ Experimental LC-HRMS/MS Alignment</span>
+            <h2 class="text-base font-bold text-slate-900">Upload &amp; Match Real-Time MS/MS Spectra (.mgf, .mzML, .msp, .csv)</h2>
+            <p class="text-xs text-slate-500">
+              Parses precursor m/z, retention time, and MS2 fragment peak lists locally in your browser and aligns them against <strong id="exp-active-drug-label">Bicyclol</strong> metabolites
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-load-demo-mgf" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 cursor-pointer">
+              Load Demo .mgf Run
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-2xs">
+              <span>Upload .mgf / .mzML File</span>
+              <input id="exp-ms2-file-input" type="file" accept=".mgf,.mzml,.mzxml,.msp,.txt,.csv" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs items-end">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Precursor Match Tolerance (ppm)</label>
+            <input id="exp-ppm-tol" type="number" step="0.5" value="10.0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Adduct Offset Mode</label>
+            <select id="exp-adduct-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold bg-white">
+              <option value="0">Direct [M+H]+ / Precursor m/z (0.0000 Da)</option>
+              <option value="21.9819">Sodiated [M+Na]+ vs [M+H]+ (+21.9819 Da)</option>
+              <option value="-2.0146">Negative [M-H]- vs [M+H]+ (-2.0146 Da)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Filter Matched / Unmatched</label>
+            <select id="exp-filter-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold bg-white">
+              <option value="all">All Extracted MS2 Scans</option>
+              <option value="matched">Matched to Active Compound Only</option>
+              <option value="unmatched">Unmatched Scans Only</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-apply-all-exp-matches" type="button" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">
+              Apply All Best Matches
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Strip -->
+        <div id="exp-summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
+
+        <!-- Matched Scans Table -->
+        <div class="overflow-x-auto pt-2">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+              <tr>
+                <th class="py-3 px-4">Scan / Feature ID</th>
+                <th class="py-3 px-4">Exp. Precursor m/z</th>
+                <th class="py-3 px-4">Exp. RT (min)</th>
+                <th class="py-3 px-4">Top MS2 Fragments</th>
+                <th class="py-3 px-4">In-Silico Metabolite Hit</th>
+                <th class="py-3 px-4">Mass Error (ppm)</th>
+                <th class="py-3 px-4 text-right">Sync to Explorer</th>
+              </tr>
+            </thead>
+            <tbody id="exp-matches-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold border border-slate-700"></div>
+
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 px-4 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span><strong>RaviMetID Studio: Free LC-MS/MS Metabolite Identification Tool</strong> • Free &amp; Open Browser Studio</span>
+      <span>Author: <strong>Ravi Adinarayan Somabattini</strong> (Dept. of Natural Products, NIPER Kolkata) • Date: 2026-11-30</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const ATOM_MASSES = {
+        C: 12.0,
+        H: 1.007825032,
+        N: 14.003074005,
+        O: 15.99491462,
+        S: 31.972071174,
+        P: 30.973761998,
+        F: 18.998403163,
+        Cl: 34.968852682,
+        Br: 78.9183376
+      };
+      const PROTON_MASS = 1.007276467;
+
+      const DATASETS = {
+        Bicyclol: {
+          name: 'Bicyclol',
+          formula: 'C19H18O9',
+          precursorMz: 391.1024,
+          cas: '118159-48-1',
+          metabolites: [
+            { code: 'M0', name: 'Bicyclol (Parent)', formula: 'C19H18O9', deltaMz: 0.0, theoreticalMz: 391.1024, observedMz: 391.1021, rt: 11.42, phase: 'Parent', enzyme: 'N/A', pathway: 'Unchanged Parent', smiles: 'COC1=CC(=C(C2=C1OCO2)C3=C(C=C(C4=C3OCO4)OC)C(=O)OC)CO', ions: ['373.0918:100', '359.0761:64', '341.0656:42'], matrices: { Plasma: 68.5, Urine: 12.4, Feces: 24.8, 'Liver Tissue': 54.2 } },
+            { code: 'M1', name: "4'-O-Demethylbicyclol", formula: 'C18H16O9', deltaMz: -14.0157, theoreticalMz: 377.0867, observedMz: 377.0870, rt: 8.65, phase: 'Phase I', enzyme: 'CYP3A4 / CYP2E1', pathway: 'O-Demethylation', smiles: 'COC1=CC(=C(C2=C1OCO2)C3=C(C=C(C4=C3OCO4)O)C(=O)OC)CO', ions: ['363.0711:100', '359.0761:62', '345.0605:45'], matrices: { Plasma: 82.0, Urine: 64.5, Feces: 78.2, 'Liver Tissue': 91.4 } },
+            { code: 'M2', name: 'Hydroxymethyl-bicyclol', formula: 'C19H18O10', deltaMz: 15.9949, theoreticalMz: 407.0973, observedMz: 407.0978, rt: 7.34, phase: 'Phase I', enzyme: 'CYP3A4', pathway: 'Hydroxylation', smiles: 'COC1=CC(=C(C2=C1OCO2)C3=C(C=C(C4=C3OCO4)OC)C(=O)OCO)CO', ions: ['389.0867:100', '371.0761:50', '357.0605:32'], matrices: { Plasma: 29.4, Urine: 51.2, Feces: 31.0, 'Liver Tissue': 44.6 } },
+            { code: 'M3', name: "4'-O-Demethylbicyclol Glucuronide", formula: 'C24H24O15', deltaMz: 162.0164, theoreticalMz: 553.1188, observedMz: 553.1181, rt: 6.12, phase: 'Phase II', enzyme: 'CYP3A4 + UGT1A1', pathway: 'Demethylation + Glucuronidation', smiles: 'COC1=CC(=C(C2=C1OCO2)C3=C(C=C(C4=C3OCO4)OC5OC(C(=O)O)C(O)C(O)C5O)C(=O)OC)CO', ions: ['377.0867:100', '359.0761:54'], matrices: { Plasma: 48.6, Urine: 89.4, Feces: 42.1, 'Liver Tissue': 36.5 } }
+          ]
+        },
+        Atorvastatin: {
+          name: 'Atorvastatin',
+          formula: 'C33H35FN2O5',
+          precursorMz: 559.2603,
+          cas: '134523-00-5',
+          metabolites: [
+            { code: 'M0', name: 'Atorvastatin (Parent Acid)', formula: 'C33H35FN2O5', deltaMz: 0.0, theoreticalMz: 559.2603, observedMz: 559.2608, rt: 13.85, phase: 'Parent', enzyme: 'N/A', pathway: 'Unchanged Parent', smiles: 'CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CCC(O)CC(O)CC(=O)O', ions: ['541.2497:75', '440.2232:100', '292.1496:35'], matrices: { Plasma: 74.0, Urine: 8.2, Feces: 65.4, 'Liver Tissue': 81.2 } },
+            { code: 'M1', name: 'ortho-Hydroxyatorvastatin', formula: 'C33H35FN2O6', deltaMz: 15.9949, theoreticalMz: 575.2552, observedMz: 575.2547, rt: 11.92, phase: 'Phase I', enzyme: 'CYP3A4', pathway: 'ortho-Hydroxylation', smiles: 'CC(C)c1c(C(=O)Nc2ccccc2O)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CCC(O)CC(O)CC(=O)O', ions: ['557.2446:68', '440.2232:100', '308.1445:38'], matrices: { Plasma: 88.4, Urine: 18.6, Feces: 84.2, 'Liver Tissue': 94.0 } },
+            { code: 'M2', name: 'Atorvastatin Lactone', formula: 'C33H33FN2O4', deltaMz: -18.0106, theoreticalMz: 541.2497, observedMz: 541.2492, rt: 15.60, phase: 'Phase II', enzyme: 'UGT1A1 / UGT1A3', pathway: 'Lactonization (-H2O)', smiles: 'CC(C)c1c(C(=O)Nc2ccccc2)c(-c2ccccc2)c(-c2ccc(F)cc2)n1CCC1CC(O)CC(=O)O1', ions: ['448.1919:100', '422.2126:65'], matrices: { Plasma: 69.2, Urine: 6.5, Feces: 58.0, 'Liver Tissue': 64.5 } }
+          ]
+        },
+        Diclofenac: {
+          name: 'Diclofenac',
+          formula: 'C14H11Cl2NO2',
+          precursorMz: 296.0240,
+          cas: '15307-86-5',
+          metabolites: [
+            { code: 'M0', name: 'Diclofenac (Parent)', formula: 'C14H11Cl2NO2', deltaMz: 0.0, theoreticalMz: 296.0240, observedMz: 296.0238, rt: 12.15, phase: 'Parent', enzyme: 'N/A', pathway: 'Unchanged Parent', smiles: 'O=C(O)Cc1ccccc1Nc1c(Cl)cccc1Cl', ions: ['278.0134:85', '250.0185:100', '214.0418:60'], matrices: { Plasma: 78.2, Urine: 14.5, Feces: 22.0, 'Liver Tissue': 61.5 } },
+            { code: 'M1', name: "4'-Hydroxydiclofenac", formula: 'C14H11Cl2NO3', deltaMz: 15.9949, theoreticalMz: 312.0189, observedMz: 312.0193, rt: 9.48, phase: 'Phase I', enzyme: 'CYP2C9', pathway: 'Aromatic Hydroxylation', smiles: 'O=C(O)Cc1ccccc1Nc1c(Cl)cc(O)cc1Cl', ions: ['294.0083:78', '266.0134:100', '230.0367:55'], matrices: { Plasma: 85.6, Urine: 79.4, Feces: 68.5, 'Liver Tissue': 92.4 } },
+            { code: 'M2', name: 'Diclofenac Acyl Glucuronide', formula: 'C20H19Cl2NO8', deltaMz: 176.0321, theoreticalMz: 472.0561, observedMz: 472.0566, rt: 8.72, phase: 'Phase II', enzyme: 'UGT2B7', pathway: 'Acyl Glucuronidation', smiles: 'O=C(Cc1ccccc1Nc1c(Cl)cccc1Cl)OC1OC(C(=O)O)C(O)C(O)C1O', ions: ['296.0240:100', '278.0134:52'], matrices: { Plasma: 54.0, Urine: 88.2, Feces: 46.5, 'Liver Tissue': 74.2 } }
+          ]
+        },
+        Midazolam: {
+          name: 'Midazolam',
+          formula: 'C18H13ClFN3',
+          precursorMz: 326.0855,
+          cas: '59467-70-8',
+          metabolites: [
+            { code: 'M0', name: 'Midazolam (Parent)', formula: 'C18H13ClFN3', deltaMz: 0.0, theoreticalMz: 326.0855, observedMz: 326.0852, rt: 10.64, phase: 'Parent', enzyme: 'N/A', pathway: 'Unchanged Parent', smiles: 'Cc1ncc2n1-c1ccc(Cl)cc1C(c1ccccc1F)=NC2', ions: ['291.1166:100', '249.0697:48'], matrices: { Plasma: 71.5, Urine: 6.8, Feces: 18.4, 'Liver Tissue': 65.0 } },
+            { code: 'M1', name: "1'-Hydroxymidazolam", formula: 'C18H13ClFN3O', deltaMz: 15.9949, theoreticalMz: 342.0804, observedMz: 342.0809, rt: 8.92, phase: 'Phase I', enzyme: 'CYP3A4', pathway: "1'-Methyl Hydroxylation", smiles: 'OCc1ncc2n1-c1ccc(Cl)cc1C(c1ccccc1F)=NC2', ions: ['324.0698:100', '297.0589:52', '203.0371:40'], matrices: { Plasma: 91.2, Urine: 34.6, Feces: 45.2, 'Liver Tissue': 95.8 } }
+          ]
+        },
+        Quercetin: {
+          name: 'Quercetin',
+          formula: 'C15H10O7',
+          precursorMz: 303.0499,
+          cas: '117-39-5',
+          metabolites: [
+            { code: 'M0', name: 'Quercetin Aglycone', formula: 'C15H10O7', deltaMz: 0.0, theoreticalMz: 303.0499, observedMz: 303.0496, rt: 9.75, phase: 'Parent', enzyme: 'N/A', pathway: 'Unchanged Aglycone', smiles: 'O=c1c(O)c(-c2ccc(O)c(O)c2)oc2cc(O)cc(O)c12', ions: ['285.0394:62', '257.0445:74', '153.0182:100'], matrices: { Plasma: 18.4, Urine: 11.2, Feces: 64.0, 'Liver Tissue': 38.5 } },
+            { code: 'M1', name: "Isorhamnetin (3'-O-Methyl)", formula: 'C16H12O7', deltaMz: 14.0157, theoreticalMz: 317.0656, observedMz: 317.0660, rt: 11.08, phase: 'Phase II', enzyme: 'COMT', pathway: "3'-O-Methylation", smiles: 'COc1cc(-c2oc3cc(O)cc(O)c3c(=O)c2O)ccc1O', ions: ['302.0421:100', '285.0394:48', '153.0182:64'], matrices: { Plasma: 76.8, Urine: 54.2, Feces: 58.6, 'Liver Tissue': 84.0 } },
+            { code: 'M2', name: "Quercetin-3'-O-Sulfate", formula: 'C15H10O10S', deltaMz: 79.9568, theoreticalMz: 383.0067, observedMz: 383.0062, rt: 7.82, phase: 'Phase II', enzyme: 'SULT1A1', pathway: "3'-O-Sulfation", smiles: 'O=c1c(O)c(-c2ccc(O)c(OS(=O)(=O)O)c2)oc2cc(O)cc(O)c12', ions: ['303.0499:100', '285.0394:40', '153.0182:38'], matrices: { Plasma: 89.0, Urine: 79.4, Feces: 28.5, 'Liver Tissue': 76.4 } }
+          ]
+        },
+        Acetaminophen: {
+          name: 'Acetaminophen',
+          formula: 'C8H9NO2',
+          precursorMz: 152.0706,
+          cas: '103-90-2',
+          metabolites: [
+            { code: 'M0', name: 'Acetaminophen (Parent)', formula: 'C8H9NO2', deltaMz: 0.0, theoreticalMz: 152.0706, observedMz: 152.0704, rt: 6.45, phase: 'Parent', enzyme: 'N/A', pathway: 'Unchanged Parent', smiles: 'CC(=O)Nc1ccc(O)cc1', ions: ['134.0600:45', '110.0600:100', '93.0335:32'], matrices: { Plasma: 78.0, Urine: 18.5, Feces: 12.0, 'Liver Tissue': 64.0 } },
+            { code: 'M1', name: 'Acetaminophen O-Glucuronide (GLORYx #1)', formula: 'C14H17NO8', deltaMz: 176.0321, theoreticalMz: 328.1027, observedMz: 328.1031, rt: 4.12, phase: 'Phase II', enzyme: 'UGT1A1 / UGT1A6 / UGT1A9 (Score 0.96)', pathway: 'Phenolic O-Glucuronidation', smiles: 'CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1', ions: ['152.0706:100', '110.0600:54'], matrices: { Plasma: 68.4, Urine: 94.2, Feces: 22.0, 'Liver Tissue': 58.0 } },
+            { code: 'M2', name: 'Acetaminophen O-Sulfate (GLORYx #2)', formula: 'C8H9NO5S', deltaMz: 79.9568, theoreticalMz: 232.0274, observedMz: 232.0270, rt: 4.68, phase: 'Phase II', enzyme: 'SULT1A1 / SULT1A3 (Score 0.92)', pathway: 'Phenolic O-Sulfation', smiles: 'CC(=O)Nc1ccc(OS(=O)(=O)O)cc1', ions: ['152.0706:100', '110.0600:48'], matrices: { Plasma: 84.0, Urine: 88.6, Feces: 16.5, 'Liver Tissue': 72.4 } },
+            { code: 'M3', name: '3-Hydroxyacetaminophen (GLORYx #3)', formula: 'C8H9NO3', deltaMz: 15.9949, theoreticalMz: 168.0655, observedMz: 168.0659, rt: 5.30, phase: 'Phase I', enzyme: 'CYP2E1 / CYP3A4 / CYP1A2 (Score 0.85)', pathway: 'Aromatic ortho-Hydroxylation', smiles: 'CC(=O)Nc1ccc(O)c(O)c1', ions: ['150.0550:62', '126.0550:100', '108.0444:40'], matrices: { Plasma: 36.2, Urine: 44.0, Feces: 28.4, 'Liver Tissue': 61.5 } },
+            { code: 'M4', name: '3-Methoxyacetaminophen (GLORYx #4)', formula: 'C9H11NO3', deltaMz: 30.0106, theoreticalMz: 182.0812, observedMz: 182.0808, rt: 6.18, phase: 'Phase II', enzyme: 'CYP + COMT (Score 0.78)', pathway: 'Hydroxylation + O-Methylation', smiles: 'COc1cc(NC(C)=O)ccc1O', ions: ['167.0577:88', '140.0706:100', '125.0471:52'], matrices: { Plasma: 41.0, Urine: 52.4, Feces: 31.0, 'Liver Tissue': 55.8 } },
+            { code: 'M5', name: 'Acetaminophen Glutathione Adduct (NAPQI-SG, GLORYx #5)', formula: 'C18H24N4O8S', deltaMz: 305.0682, theoreticalMz: 457.1388, observedMz: 457.1394, rt: 4.85, phase: 'Phase II', enzyme: 'CYP2E1 + GSTP1 (Score 0.74)', pathway: 'Quinone Imine Bioactivation + GSH Trapping', smiles: 'CC(=O)Nc1ccc(O)c(SCC(NC(=O)CCC(N)C(=O)O)C(=O)NCC(=O)O)c1', ions: ['328.0962:100', '308.0911:64', '182.0270:48'], matrices: { Plasma: 14.5, Urine: 38.2, Feces: 49.0, 'Liver Tissue': 86.0 } }
+          ]
+        }
+      };
+
+      // Expanded 2D Chemical Structure Renderer (ACS / ChemDraw-Style Skeletal Depiction)
+      function sanitizeSmilesForDrawer(rawSmiles) {
+        const s = String(rawSmiles || '').trim();
+        if (!s) return '';
+        let depth = 0;
+        let balanced = '';
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (ch === '(') {
+            depth += 1;
+            balanced += ch;
+          } else if (ch === ')') {
+            if (depth > 0) {
+              depth -= 1;
+              balanced += ch;
+            }
+          } else {
+            balanced += ch;
+          }
+        }
+        if (depth > 0) {
+          balanced += ')'.repeat(depth);
+        }
+        return balanced;
+      }
+
+      function renderFallbackSkeletalSvg(smiles, boxHeightClass, titleText) {
+        const { atoms, bonds } = parseSmilesBasic(smiles);
+        if (!atoms.length) return '<div class="text-xs text-slate-400 py-10">Invalid SMILES</div>';
+        const n = atoms.length;
+        const coords = Array.from({ length: n }, (_, i) => ({
+          x: Math.cos((i * Math.PI) / 3) * (32 + i * 4),
+          y: Math.sin((i * Math.PI) / 3) * (32 + i * 4)
+        }));
+        const xs = coords.map((c) => c.x);
+        const ys = coords.map((c) => c.y);
+        const minX = Math.min(...xs) - 44, maxX = Math.max(...xs) + 44;
+        const minY = Math.min(...ys) - 44, maxY = Math.max(...ys) + 44;
+        const bondSvg = bonds.map((b) => {
+          const p1 = coords[b.a], p2 = coords[b.b];
+          return p1 && p2 ? `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>` : '';
+        }).join('');
+        const atomSvg = atoms.map((a, idx) => {
+          if (a.sym === 'C') return '';
+          const p = coords[idx];
+          const col = a.sym === 'O' ? '#dc2626' : a.sym === 'N' ? '#2563eb' : a.sym === 'S' ? '#d97706' : '#059669';
+          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="#ffffff"/><text x="${p.x.toFixed(1)}" y="${(p.y + 3.5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${a.sym}</text>`;
+        }).join('');
+        return `<div class="w-full ${boxHeightClass} bg-white rounded-xl flex flex-col justify-between p-2.5"><div class="text-[11px] font-bold text-slate-600 px-1 truncate">${titleText}</div><div class="flex-1 flex items-center justify-center overflow-hidden"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX.toFixed(1)} ${minY.toFixed(1)} ${(maxX - minX).toFixed(1)} ${(maxY - minY).toFixed(1)}" class="w-full h-full max-h-full">${bondSvg}${atomSvg}</svg></div></div>`;
+      }
+
+      function renderStructureSvg(smiles, titleText = '', largeMode = false) {
+        const s = sanitizeSmilesForDrawer(smiles);
+        if (!s) return '<div class="text-xs text-slate-400 py-10">Enter a SMILES string to render 2D structure</div>';
+
+        const boxHeightClass = largeMode ? 'h-[380px]' : 'h-[300px]';
+        const svgId = 'mol-svg-' + Math.random().toString(36).slice(2, 9);
+        const w = largeMode ? 560 : 440;
+        const h = largeMode ? 350 : 275;
+
+        const DrawerClass = window.SmiDrawer || (window.SmilesDrawer && window.SmilesDrawer.SmiDrawer);
+        if (DrawerClass) {
+          setTimeout(() => {
+            const targetSvg = document.getElementById(svgId);
+            if (!targetSvg) return;
+            try {
+              const drawer = new DrawerClass({
+                width: w,
+                height: h,
+                bondThickness: 1.8,
+                bondLength: largeMode ? 24 : 20,
+                shortBondLength: 0.82,
+                bondSpacing: 4.5,
+                atomVisualization: 'default',
+                isomeric: true,
+                debug: false,
+                terminalCarbons: true,
+                explicitHydrogens: false,
+                overlapSensitivity: 0.42,
+                overlapResolutionIterations: 4,
+                compactDrawing: false,
+                fontSizeLarge: largeMode ? 12.5 : 11.5,
+                fontSizeSmall: 8,
+                padding: 28,
+                themes: {
+                  acs: {
+                    C: '#0f172a',
+                    O: '#dc2626',
+                    N: '#2563eb',
+                    F: '#059669',
+                    CL: '#059669',
+                    BR: '#b45309',
+                    I: '#7c3aed',
+                    P: '#ea580c',
+                    S: '#d97706',
+                    B: '#d97706',
+                    SI: '#475569',
+                    H: '#0f172a',
+                    BACKGROUND: '#ffffff'
+                  }
+                }
+              });
+              drawer.draw(s, `#${svgId}`, 'acs');
+            } catch (err) {
+              const host = targetSvg.parentElement;
+              if (host) {
+                host.outerHTML = renderFallbackSkeletalSvg(s, boxHeightClass, titleText).replace(
+                  new RegExp(`^<div class="w-full ${boxHeightClass}[^"]*">|<\\/div>$`, 'g'),
+                  ''
+                );
+              }
+            }
+          }, 0);
+
+          return `<div class="w-full ${boxHeightClass} bg-white rounded-xl flex flex-col justify-between p-2.5">
+            <div class="text-[11px] font-bold text-slate-600 px-1 truncate">${titleText}</div>
+            <div class="flex-1 flex items-center justify-center overflow-hidden">
+              <svg id="${svgId}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" class="w-full h-full max-h-full"></svg>
+            </div>
+          </div>`;
+        }
+
+        return renderFallbackSkeletalSvg(s, boxHeightClass, titleText);
+      }
+
+      const NEUTRAL_LOSSES = [
+        { loss: 176.0321, label: 'Glucuronide (-C6H8O6)' },
+        { loss: 192.0270, label: 'Oxy-Glucuronide (-C6H8O7)' },
+        { loss: 162.0528, label: 'Glucoside (-C6H10O5)' },
+        { loss: 129.0426, label: 'GSH Pyroglutamate (-C5H7NO3)' },
+        { loss: 79.9568, label: 'Sulfate (-SO3)' },
+        { loss: 43.9898, label: 'Decarboxylation (-CO2)' },
+        { loss: 27.9949, label: 'Carbonyl (-CO)' },
+        { loss: 18.0106, label: 'Dehydration (-H2O)' },
+        { loss: 15.0235, label: 'Methyl Radical (-CH3•)' },
+        { loss: 14.0157, label: 'Demethylation (-CH2)' }
+      ];
+
+      const RULES_58 = [
+        { id: 'RXN-01', name: 'Primary carbamide hydrolysis', shift: -43.00581, moiety: 'CONH2', phase: 'Hydrolysis & Dehalogenation', note: 'RNHCONH2 to RNH2' },
+        { id: 'RXN-02', name: 'Des-propyl', shift: -42.04695, moiety: 'C3H6', phase: 'Phase I', note: 'CYP450 N-/O-depropylation' },
+        { id: 'RXN-03', name: 'Deacetylation', shift: -42.01056, moiety: 'CH3CO', phase: 'Phase II', note: 'Deacetylase / amidase cleavage' },
+        { id: 'RXN-04', name: 'HCl loss', shift: -35.97668, moiety: 'HCl', phase: 'Hydrolysis & Dehalogenation', note: 'Dehydrochlorination' },
+        { id: 'RXN-05', name: 'Des-chloro + H substitution', shift: -33.96103, moiety: 'Cl', phase: 'Hydrolysis & Dehalogenation', note: 'Reductive dechlorination' },
+        { id: 'RXN-06', name: 'Nitro reduction', shift: -29.97418, moiety: 'O2', phase: 'Phase I', note: 'Ar-NO2 to Ar-NH2' },
+        { id: 'RXN-07', name: 'Des-ethyl', shift: -28.03130, moiety: 'C2H4', phase: 'Phase I', note: 'CYP450 N-/O-deethylation' },
+        { id: 'RXN-08', name: 'Ester hydrolysis (ethyl)', shift: -28.03130, moiety: 'C2H4', phase: 'Hydrolysis & Dehalogenation', note: 'RCO2Et to RCOOH' },
+        { id: 'RXN-09', name: 'HF loss', shift: -20.00623, moiety: 'HF', phase: 'Hydrolysis & Dehalogenation', note: 'Dehydrofluorination' },
+        { id: 'RXN-10', name: 'Dehydration', shift: -18.01056, moiety: 'H2O', phase: 'Phase I', note: 'Loss of H2O / lactonization' },
+        { id: 'RXN-11', name: 'Des-fluoro + H substitution', shift: -17.99058, moiety: 'F', phase: 'Hydrolysis & Dehalogenation', note: 'Reductive defluorination' },
+        { id: 'RXN-12', name: 'Des-chloro + oxidation', shift: -17.96611, moiety: 'Cl', phase: 'Phase I', note: 'Oxidative dechlorination (-Cl + OH)' },
+        { id: 'RXN-13', name: 'Desulfuration', shift: -15.97716, moiety: 'S', phase: 'Hydrolysis & Dehalogenation', note: 'RSH / C=S to ROH / C=O' },
+        { id: 'RXN-14', name: 'Des-methylation', shift: -14.01565, moiety: 'CH2', phase: 'Phase I', note: 'CYP450 O-/N-/S-demethylation' },
+        { id: 'RXN-15', name: 'Ester hydrolysis (methyl)', shift: -14.01565, moiety: 'CH2', phase: 'Hydrolysis & Dehalogenation', note: 'RCO2Me to RCOOH' },
+        { id: 'RXN-16', name: 'Methylation + dehydration', shift: -3.99492, moiety: 'H2O', phase: 'Phase I + II / Specialized', note: 'Tandem methylation & water loss' },
+        { id: 'RXN-17', name: 'Dehydrogenation', shift: -2.01565, moiety: 'H2', phase: 'Phase I', note: 'Phase I (Feces & Urine)' },
+        { id: 'RXN-18', name: 'Des-fluoro + oxidation', shift: -1.99566, moiety: 'F', phase: 'Phase I', note: 'Oxidative defluorination (-F + OH)' },
+        { id: 'RXN-19', name: 'Deamination', shift: -1.03163, moiety: 'CH2NH2', phase: 'Hydrolysis & Dehalogenation', note: 'RCH2NH2 to RCHO (aldehyde)' },
+        { id: 'RXN-20', name: 'Deamination (1°) + reduction', shift: 0.98402, moiety: 'NH2', phase: 'Hydrolysis & Dehalogenation', note: 'RNH2 to ROH (alcohol)' },
+        { id: 'RXN-21', name: 'Primary amide hydrolysis', shift: 0.98402, moiety: 'CONH2', phase: 'Hydrolysis & Dehalogenation', note: 'RCONH2 to RCOOH' },
+        { id: 'RXN-22', name: 'Desmethyl + Oxidation [O]', shift: 1.97927, moiety: 'CH2', phase: 'Phase I', note: 'Demethylation followed by hydroxylation' },
+        { id: 'RXN-23', name: 'Hydrogenation (+H2)', shift: 2.01565, moiety: 'H2', phase: 'Phase I', note: 'Reductive saturation of double bond' },
+        { id: 'RXN-24', name: 'Oxo (keto)', shift: 13.97927, moiety: 'H2', phase: 'Phase I', note: 'P450 : Phase I (CH2 to C=O)' },
+        { id: 'RXN-25', name: 'N, S, or O methylation', shift: 14.01565, moiety: 'CH2', phase: 'Phase II', note: 'COMT / Phase II methylation' },
+        { id: 'RXN-26', name: 'Deamination + oxidation', shift: 14.96328, moiety: 'CH2NH2', phase: 'Hydrolysis & Dehalogenation', note: 'RCH2NH2 to RCOOH' },
+        { id: 'RXN-27', name: 'Mono oxy (oxidation)', shift: 15.99492, moiety: 'O', phase: 'Phase I', note: 'P450 : Phase I (Hydroxylation / N-oxide)' },
+        { id: 'RXN-28', name: 'Hydrolysis', shift: 18.01057, moiety: 'H2O', phase: 'Hydrolysis & Dehalogenation', note: 'Ester / amide / epoxide ring opening' },
+        { id: 'RXN-29', name: 'Bisoxo (bisketo)', shift: 27.95853, moiety: '2H2', phase: 'Phase I', note: 'Double carbonyl oxidation' },
+        { id: 'RXN-30', name: 'Oxidation to acid (CH3 to COOH)', shift: 29.97418, moiety: 'CH3', phase: 'Phase I', note: 'Sequential aliphatic methyl oxidation' },
+        { id: 'RXN-31', name: 'Bis oxy (dioxidation)', shift: 31.98983, moiety: 'O2', phase: 'Phase I', note: 'P450 : Phase I (Dihydroxylation)' },
+        { id: 'RXN-32', name: 'Dihydrodiol', shift: 34.00548, moiety: 'H2O2', phase: 'Phase I', note: 'P450 + Epoxide Hydrolase' },
+        { id: 'RXN-33', name: 'Trisoxo (trisketo)', shift: 41.93780, moiety: '3H2', phase: 'Phase I', note: 'Triple carbonyl formation' },
+        { id: 'RXN-34', name: 'N-acetylation', shift: 42.01057, moiety: 'C2H2O', phase: 'Phase II', note: 'NAT1 / NAT2 Phase II acetylation' },
+        { id: 'RXN-35', name: 'Tris oxy (trioxidation)', shift: 47.98475, moiety: 'O3', phase: 'Phase I', note: 'P450 : Phase I (Trihydroxylation)' },
+        { id: 'RXN-36', name: 'Glycine conjugation', shift: 57.02146, moiety: 'C2H3NO', phase: 'Phase II', note: 'GLYAT acyl-CoA glycine amide' },
+        { id: 'RXN-37', name: 'Sulfonation / Sulfation', shift: 79.95682, moiety: 'SO3', phase: 'Phase II', note: 'SULT1A1 / Phase II O-sulfate' },
+        { id: 'RXN-38', name: 'Di-N-acetylation', shift: 84.02113, moiety: 'C4H4O2', phase: 'Phase II', note: 'Dual N-acetylation' },
+        { id: 'RXN-39', name: 'Mono-oxy sulfate', shift: 95.95173, moiety: 'SO4', phase: 'Phase I + II / Specialized', note: 'Hydroxylation + Sulfation' },
+        { id: 'RXN-40', name: 'Cysteine conjugation', shift: 103.00919, moiety: 'C3H5NOS', phase: 'Phase II', note: 'Mercapturic pathway intermediate' },
+        { id: 'RXN-41', name: 'Taurine conjugation', shift: 107.00410, moiety: 'C2H5NO2S', phase: 'Phase II', note: 'BAAT taurine amide conjugation' },
+        { id: 'RXN-42', name: 'S-Cysteine conjugation', shift: 119.00410, moiety: 'C3H5NO2S', phase: 'Phase II', note: 'Thioether S-cysteine adduct' },
+        { id: 'RXN-43', name: 'Glutamine conjugation', shift: 128.05858, moiety: 'C5H8N2O2', phase: 'Phase II', note: 'Phase II glutamine amide' },
+        { id: 'RXN-44', name: 'N-Acetyl Cysteine conjugation', shift: 161.01467, moiety: 'C5H7NO3S', phase: 'Phase II', note: 'Mercapturic acid conjugate' },
+        { id: 'RXN-45', name: 'Glucose addition', shift: 162.05282, moiety: 'C6H10O5', phase: 'Phase II', note: 'Glucoside conjugation (+C6H10O5)' },
+        { id: 'RXN-46', name: 'Acyl-S-methylCysGly conjugation', shift: 174.04630, moiety: 'C6H10N2O2S', phase: 'Phase I + II / Specialized', note: 'Acyl-S-methylCG pathway' },
+        { id: 'RXN-47', name: 'Glucuronidation', shift: 176.03209, moiety: 'C6H8O6', phase: 'Phase II', note: 'UGT Phase II glucuronide (+C6H8O6)' },
+        { id: 'RXN-48', name: 'N-Acetyl Cysteine + oxidation', shift: 177.00958, moiety: 'C5H7NO4S', phase: 'Phase I + II / Specialized', note: 'Hydroxylated mercapturic acid' },
+        { id: 'RXN-49', name: 'Acyl-(oxy)S-methylCysGly', shift: 190.04121, moiety: 'C6H10N2O3S', phase: 'Phase I + II / Specialized', note: 'Acyl-SOmethylCG sulfoxide' },
+        { id: 'RXN-50', name: 'OxyGlucuronidation', shift: 192.02700, moiety: 'C6H8O7', phase: 'Phase I + II / Specialized', note: 'Hydroxylation + Glucuronidation' },
+        { id: 'RXN-51', name: '2° amine + CO2 + Glucuronidation', shift: 220.02192, moiety: 'C7H8O8', phase: 'Phase I + II / Specialized', note: 'Carbamate glucuronide' },
+        { id: 'RXN-52', name: 'Glucuronidation + Sulfation', shift: 255.98890, moiety: 'C6H8O9S', phase: 'Phase I + II / Specialized', note: 'Dual glucuronide + sulfate' },
+        { id: 'RXN-53', name: 'Glucuronidation + Sulfation + Ox', shift: 271.98382, moiety: 'C6H8O10S', phase: 'Phase I + II / Specialized', note: 'Oxidized dual conjugate' },
+        { id: 'RXN-54', name: 'Glutathione + dehydration', shift: 289.07324, moiety: 'C10H15N3O5S', phase: 'Phase II', note: 'Acyl-SG thioester conjugate' },
+        { id: 'RXN-55', name: 'Glutathione conjugation (-H2)', shift: 305.06816, moiety: 'C10H15N3O6S', phase: 'Phase II', note: 'GSH Michael / quinone-imine adduct' },
+        { id: 'RXN-56', name: 'Glutathione + oxidation (-H2)', shift: 321.06307, moiety: 'C10H15N3O7S', phase: 'Phase I + II / Specialized', note: 'Bioactivation + GSH trapping' },
+        { id: 'RXN-57', name: 'Bis Glucuronide conjugation', shift: 352.06418, moiety: 'C12H16O12', phase: 'Phase II', note: 'Diglucuronide conjugate' },
+        { id: 'RXN-58', name: 'Acyl-CoA thioester', shift: 749.10465, moiety: 'C21H34N7O15P3S', phase: 'Phase I + II / Specialized', note: 'Acyl-CoA intermediate' }
+      ];
+
+      let activeDrug = 'Bicyclol';
+      let activeCode = 'M1';
+      let experimentalScans = [];
+      const threadNotesByDrug = {
+        Bicyclol: 'Major hepatic clearance via CYP3A4 O-demethylation (M1, Δ -14.0157 Da) followed by UGT1A1 glucuronidation (M3, diagnostic neutral loss -176.0321 Da).',
+        Atorvastatin: 'Active ortho-hydroxyatorvastatin (M1, +15.9949 Da) equilibrates with lactone metabolites (-18.0106 Da).',
+        Diclofenac: "CYP2C9-mediated 4'-hydroxylation (M1) and UGT2B7 1-O-acyl glucuronidation (M2).",
+        Midazolam: "Gold-standard CYP3A4 probe reaction yielding 1'-hydroxymidazolam (M1, m/z 342.0804).",
+        Quercetin: "Rapid COMT 3'-O-methylation to isorhamnetin (M1) and SULT1A1 sulfation (M2, -79.9568 Da loss).",
+        Acetaminophen: "GLORYx-ranked biotransformations: O-glucuronidation (M1, Score 0.96), O-sulfation (M2, Score 0.92), 3-hydroxylation (M3, Score 0.85), 3-methoxylation (M4), and NAPQI-GSH adduct (M5, -129.0426 Da pyroglutamate loss)."
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById('toast-banner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(`Exported ${filename}`);
+        } catch (err) {
+          showToast(`Export failed: ${err.message}`);
+        }
+      }
+
+      function onClickById(id, handler) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', handler);
+      }
+
+      function parseSmilesBasic(smiles) {
+        const atoms = [];
+        const bonds = [];
+        const stack = [];
+        const rings = {};
+        let prev = null;
+        let order = 1;
+        let i = 0;
+        const s = String(smiles || '');
+        while (i < s.length) {
+          const ch = s[i];
+          if (ch === '(') { stack.push(prev); i++; }
+          else if (ch === ')') { prev = stack.pop() ?? null; order = 1; i++; }
+          else if (ch === '=') { order = 2; i++; }
+          else if (ch === '#') { order = 3; i++; }
+          else if (ch === '-' || ch === '/' || ch === '\\') { order = 1; i++; }
+          else if (/\d/.test(ch)) {
+            if (rings[ch] !== undefined && prev !== null) {
+              bonds.push({ a: rings[ch], b: prev, order });
+              delete rings[ch];
+            } else if (prev !== null) {
+              rings[ch] = prev;
+            }
+            order = 1;
+            i++;
+          } else if (/[A-Za-z]/.test(ch)) {
+            const two = s.slice(i, i + 2);
+            let sym = ch.toUpperCase();
+            let arom = ch === ch.toLowerCase();
+            if (two === 'Cl' || two === 'Br') { sym = two; arom = false; i += 2; }
+            else { i += 1; }
+            const idx = atoms.length;
+            atoms.push({ sym, arom });
+            if (prev !== null) bonds.push({ a: prev, b: idx, order: arom && atoms[prev].arom ? 1.5 : order });
+            prev = idx;
+            order = 1;
+          } else { i++; }
+        }
+        return { atoms, bonds };
+      }
+
+      // Compute exact molecular formula & monoisotopic [M+H]+ from any SMILES string
+      function analyzeSmilesChemistry(smiles) {
+        const { atoms, bonds } = parseSmilesBasic(smiles);
+        if (!atoms.length) return null;
+        const valences = { C: 4, H: 1, N: 3, O: 2, S: 2, P: 3, F: 1, Cl: 1, Br: 1 };
+        const bondSum = Array(atoms.length).fill(0);
+        bonds.forEach((b) => {
+          bondSum[b.a] += b.order;
+          bondSum[b.b] += b.order;
+        });
+        const counts = {};
+        atoms.forEach((a, idx) => {
+          counts[a.sym] = (counts[a.sym] || 0) + 1;
+          const v = valences[a.sym] ?? 0;
+          const impH = Math.max(0, Math.round(v - bondSum[idx]));
+          if (impH > 0) counts.H = (counts.H || 0) + impH;
+        });
+        const order = ['C', 'H', 'Br', 'Cl', 'F', 'N', 'O', 'P', 'S'];
+        const formula = order.filter((el) => counts[el] > 0).map((el) => `${el}${counts[el] > 1 ? counts[el] : ''}`).join('');
+        let neutralMass = 0;
+        for (const [el, cnt] of Object.entries(counts)) {
+          neutralMass += (ATOM_MASSES[el] || 0) * cnt;
+        }
+        return {
+          atoms,
+          bonds,
+          counts,
+          formula,
+          neutralMass,
+          mPlusH: neutralMass + PROTON_MASS
+        };
+      }
+
+      // Parse GLORYx or custom metabolite CSV files directly into RaviMetID Studio
+      function importGloryxOrCustomCsvText(csvText, fallbackName = 'Uploaded_GLORYx_Dataset') {
+        const lines = String(csvText || '')
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (lines.length < 2) {
+          showToast('CSV file is empty or missing rows.');
+          return;
+        }
+        const splitCsvRow = (line) => {
+          const out = [];
+          let cur = '';
+          let inQ = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') inQ = !inQ;
+            else if (ch === ',' && !inQ) {
+              out.push(cur.trim());
+              cur = '';
+            } else cur += ch;
+          }
+          out.push(cur.trim());
+          return out;
+        };
+
+        const headers = splitCsvRow(lines[0]).map((h) => h.toLowerCase().replace(/^"|"$/g, ''));
+        const findCol = (kws) => headers.findIndex((h) => kws.some((k) => h === k || h.includes(k)));
+
+        const idxParentName = findCol(['parent_name', 'parent', 'compound']);
+        const idxParentSmi = findCol(['parent_smiles', 'input_smiles']);
+        const idxMetSmi = findCol(['metabolite_smiles', 'product_smiles', 'smiles']);
+        const idxMetName = findCol(['metabolite_name', 'reaction_name', 'reaction', 'pathway', 'name']);
+        const idxPhase = findCol(['phase', 'metabolism_phase']);
+        const idxScore = findCol(['priority_score', 'score', 'probability']);
+        const idxRxnId = findCol(['reaction_id', 'rule_id', 'id', 'code']);
+        const idxEnzyme = findCol(['enzyme', 'cyp', 'ugt', 'sult']);
+        const idxMz = findCol(['mz', 'm/z', 'theoretical_mz', 'exact_mass']);
+        const idxRt = findCol(['rt', 'retention']);
+
+        const firstRow = splitCsvRow(lines[1]).map((v) => v.replace(/^"|"$/g, ''));
+        const compoundTitle =
+          (idxParentName >= 0 && firstRow[idxParentName]) ||
+          fallbackName.replace(/\.csv$/i, '').replace(/gloryx.*/i, '').trim() ||
+          'GLORYx_Query';
+        const parentSmi = (idxParentSmi >= 0 && firstRow[idxParentSmi]) || '';
+        const parentChem = parentSmi ? analyzeSmilesChemistry(parentSmi) : null;
+        const pMz = parentChem && parentChem.mPlusH > 20 ? Number(parentChem.mPlusH.toFixed(4)) : 152.0706;
+
+        const metabolites = [];
+        if (parentSmi && parentChem) {
+          metabolites.push({
+            code: 'M0',
+            name: `${compoundTitle} (Parent)`,
+            formula: parentChem.formula,
+            deltaMz: 0.0,
+            theoreticalMz: pMz,
+            observedMz: pMz,
+            rt: 7.50,
+            phase: 'Parent',
+            enzyme: 'Unchanged Precursor',
+            pathway: 'Parent Structure',
+            smiles: parentSmi,
+            ions: [`${Math.max(50, pMz - 18.0106).toFixed(4)}:70`, `${Math.max(50, pMz - 42.0106).toFixed(4)}:100`],
+            matrices: { Plasma: 75.0, Urine: 20.0, Feces: 15.0, 'Liver Tissue': 65.0 }
+          });
+        }
+
+        lines.slice(1).forEach((line, idx) => {
+          const cols = splitCsvRow(line).map((v) => v.replace(/^"|"$/g, ''));
+          const metSmi = idxMetSmi >= 0 ? cols[idxMetSmi] : parentSmi;
+          const chem = metSmi ? analyzeSmilesChemistry(metSmi) : null;
+          const rawScore = idxScore >= 0 ? parseFloat(cols[idxScore]) : null;
+          const scoreLabel = !isNaN(rawScore) && rawScore !== null ? ` (Score ${rawScore.toFixed(2)})` : '';
+          const rxnLabel =
+            (idxMetName >= 0 && cols[idxMetName]) ||
+            (idxRxnId >= 0 && cols[idxRxnId]) ||
+            `Predicted Metabolite ${idx + 1}`;
+          const rawPhase = idxPhase >= 0 ? cols[idxPhase] : '';
+          const phase =
+            rawPhase.includes('2') || rawPhase.toLowerCase().includes('ii') || rxnLabel.toLowerCase().includes('glucuron') || rxnLabel.toLowerCase().includes('sulfat')
+              ? 'Phase II'
+              : 'Phase I';
+          const theoMz =
+            idxMz >= 0 && !isNaN(parseFloat(cols[idxMz]))
+              ? Number(parseFloat(cols[idxMz]).toFixed(4))
+              : chem && chem.mPlusH > 20
+              ? Number(chem.mPlusH.toFixed(4))
+              : pMz;
+          const delta = Number((theoMz - pMz).toFixed(4));
+          const code = `M${metabolites.length}`;
+          const enzymeStr =
+            (idxEnzyme >= 0 && cols[idxEnzyme] ? cols[idxEnzyme] : phase === 'Phase II' ? 'UGT / SULT / COMT' : 'CYP450') +
+            scoreLabel;
+
+          metabolites.push({
+            code,
+            name: `${rxnLabel}`,
+            formula: chem && chem.formula ? chem.formula : parentChem?.formula || 'C8H9NO2',
+            deltaMz: delta,
+            theoreticalMz: theoMz,
+            observedMz: theoMz,
+            rt: idxRt >= 0 && !isNaN(parseFloat(cols[idxRt])) ? parseFloat(cols[idxRt]) : Number((5.0 + idx * 0.45).toFixed(2)),
+            phase,
+            enzyme: enzymeStr,
+            pathway: rxnLabel,
+            smiles: metSmi || parentSmi,
+            ions: [`${pMz.toFixed(4)}:100`, `${Math.max(50, theoMz - 18.0106).toFixed(4)}:62`],
+            matrices:
+              phase === 'Phase II'
+                ? { Plasma: 65.0, Urine: 90.0, Feces: 24.0, 'Liver Tissue': 62.0 }
+                : { Plasma: 58.0, Urine: 46.0, Feces: 35.0, 'Liver Tissue': 82.0 }
+          });
+        });
+
+        DATASETS[compoundTitle] = {
+          name: compoundTitle,
+          formula: parentChem?.formula || metabolites[0]?.formula || 'C8H9NO2',
+          precursorMz: pMz,
+          cas: 'GLORYx-CSV',
+          metabolites
+        };
+        activeDrug = compoundTitle;
+        activeCode = metabolites[1]?.code || metabolites[0]?.code || 'M0';
+        threadNotesByDrug[compoundTitle] = `Imported ${metabolites.length} entries from GLORYx CSV (${fallbackName}).`;
+        renderAll();
+        showToast(`Imported ${metabolites.length} GLORYx metabolites for ${compoundTitle}`);
+      }
+
+      // GLORY / GLORYx-Style Site-of-Metabolism (SoM) & Product SMILES Generator
+      function generateMetabolitesFromSmiles(rawSmiles, customName = '') {
+        const smiles = String(rawSmiles || '').trim();
+        const parentChem = analyzeSmilesChemistry(smiles);
+        if (!parentChem || parentChem.atoms.length === 0) return null;
+
+        const cleanName = String(customName || '').trim() || `Query_${smiles.slice(0, 12)}`;
+        const pMz = Number(parentChem.mPlusH.toFixed(4));
+
+        const metabolites = [
+          {
+            code: 'M0',
+            name: `${cleanName} (Parent)`,
+            formula: parentChem.formula,
+            deltaMz: 0.0,
+            theoreticalMz: pMz,
+            observedMz: pMz,
+            rt: 10.50,
+            phase: 'Parent',
+            enzyme: 'Unchanged Precursor',
+            pathway: 'Parent Structure',
+            smiles,
+            ions: [
+              `${Math.max(50, pMz - 18.0106).toFixed(4)}:75`,
+              `${Math.max(50, pMz - 27.9949).toFixed(4)}:100`,
+              `${Math.max(50, pMz - 43.9898).toFixed(4)}:45`
+            ],
+            matrices: { Plasma: 76.0, Urine: 14.0, Feces: 28.0, 'Liver Tissue': 64.0 }
+          }
+        ];
+
+        const pushPredicted = (suffixName, prodSmiles, fallbackDelta, rt, phase, enzyme, pathway, matrices) => {
+          const prodChem = analyzeSmilesChemistry(prodSmiles);
+          const theo = prodChem && prodChem.mPlusH > 20 ? Number(prodChem.mPlusH.toFixed(4)) : Number((pMz + fallbackDelta).toFixed(4));
+          const delta = Number((theo - pMz).toFixed(4));
+          const form = prodChem && prodChem.formula ? prodChem.formula : `${parentChem.formula} (Mod)`;
+          const code = `M${metabolites.length}`;
+          metabolites.push({
+            code,
+            name: `${cleanName} — ${suffixName}`,
+            formula: form,
+            deltaMz: delta,
+            theoreticalMz: theo,
+            observedMz: theo,
+            rt,
+            phase,
+            enzyme,
+            pathway,
+            smiles: prodSmiles,
+            ions: [
+              `${pMz.toFixed(4)}:100`,
+              `${Math.max(50, theo - 18.0106).toFixed(4)}:68`,
+              `${Math.max(50, theo - 43.9898).toFixed(4)}:42`
+            ],
+            matrices
+          });
+        };
+
+        // 1. Check O-Demethylation motif (COc / cOC)
+        if (/COc|cOC/.test(smiles)) {
+          const demethylSmi = smiles.replace(/COc/, 'Oc').replace(/cOC/, 'cO');
+          pushPredicted(
+            'O-Demethylated Metabolite',
+            demethylSmi,
+            -14.0157,
+            8.45,
+            'Phase I',
+            'CYP3A4 / CYP2D6 / CYP2C9',
+            'O-Demethylation (-CH2)',
+            { Plasma: 82.0, Urine: 54.0, Feces: 68.0, 'Liver Tissue': 89.0 }
+          );
+        }
+
+        // 2. Aromatic / Aliphatic Hydroxylation (+O)
+        let ohSmi = smiles;
+        if (smiles.includes('c1ccccc1')) {
+          ohSmi = smiles.replace('c1ccccc1', 'c1ccc(O)cc1');
+        } else if (smiles.includes('ccc(')) {
+          ohSmi = smiles.replace('ccc(', 'cc(O)c(');
+        } else if (smiles.includes('CC')) {
+          ohSmi = smiles.replace('CC', 'CC(O)');
+        } else {
+          ohSmi = `${smiles}O`;
+        }
+        pushPredicted(
+          'Monohydroxylated Metabolite (+O)',
+          ohSmi,
+          15.9949,
+          8.10,
+          'Phase I',
+          'CYP3A4 / CYP2C9 / CYP2D6',
+          'Site-Selective Hydroxylation (+O)',
+          { Plasma: 85.4, Urine: 62.0, Feces: 71.5, 'Liver Tissue': 92.0 }
+        );
+
+        // 3. Phenolic / Alcoholic O-Glucuronidation or Acyl-Glucuronidation (+C6H8O6)
+        const glcTag = 'OC1OC(C(=O)O)C(O)C(O)C1O';
+        if (smiles.includes('C(=O)O')) {
+          const acylGlcSmi = smiles.replace('C(=O)O', `C(=O)${glcTag}`);
+          pushPredicted(
+            '1-O-Acyl Glucuronide',
+            acylGlcSmi,
+            176.0321,
+            6.85,
+            'Phase II',
+            'UGT2B7 / UGT1A3',
+            'Acyl Glucuronidation (+C6H8O6)',
+            { Plasma: 58.0, Urine: 91.0, Feces: 44.0, 'Liver Tissue': 74.0 }
+          );
+        } else if (smiles.includes('(O)') || smiles.endsWith('O')) {
+          const oGlcSmi = smiles.includes('(O)') ? smiles.replace('(O)', `(${glcTag})`) : `${smiles.slice(0, -1)}${glcTag}`;
+          pushPredicted(
+            'O-Glucuronide Conjugate',
+            oGlcSmi,
+            176.0321,
+            6.40,
+            'Phase II',
+            'UGT1A1 / UGT1A9 / UGT2B7',
+            'O-Glucuronidation (+C6H8O6)',
+            { Plasma: 64.0, Urine: 93.5, Feces: 38.0, 'Liver Tissue': 70.0 }
+          );
+        } else {
+          const oxyGlcSmi = `${ohSmi.replace('(O)', `(${glcTag})`)}`;
+          pushPredicted(
+            'Hydroxylated O-Glucuronide',
+            oxyGlcSmi,
+            192.0270,
+            6.15,
+            'Phase II',
+            'CYP3A4 + UGT1A1',
+            'Hydroxylation + Glucuronidation',
+            { Plasma: 52.0, Urine: 88.0, Feces: 41.0, 'Liver Tissue': 66.0 }
+          );
+        }
+
+        // 4. Phenolic O-Sulfation (+SO3)
+        if (smiles.includes('(O)') || ohSmi.includes('(O)')) {
+          const baseForSulf = smiles.includes('(O)') ? smiles : ohSmi;
+          const sulfSmi = baseForSulf.replace('(O)', '(OS(=O)(=O)O)');
+          pushPredicted(
+            'O-Sulfate Ester Conjugate',
+            sulfSmi,
+            79.9568,
+            7.20,
+            'Phase II',
+            'SULT1A1 / SULT1E1',
+            'O-Sulfation (+SO3)',
+            { Plasma: 79.0, Urine: 84.5, Feces: 29.0, 'Liver Tissue': 72.0 }
+          );
+        }
+
+        // 5. N-Dealkylation if N-methyl / N-alkyl present
+        if (/N\(C\)|Cn\d/.test(smiles)) {
+          const dealkSmi = smiles.replace(/N\(C\)/, 'N').replace(/Cn(\d)/, '[nH]$1');
+          pushPredicted(
+            'N-Demethylated Metabolite',
+            dealkSmi,
+            -14.0157,
+            8.95,
+            'Phase I',
+            'CYP1A2 / CYP3A4 / CYP2B6',
+            'N-Demethylation (-CH2)',
+            { Plasma: 71.0, Urine: 48.0, Feces: 39.0, 'Liver Tissue': 80.5 }
+          );
+        }
+
+        return {
+          name: cleanName,
+          formula: parentChem.formula,
+          precursorMz: pMz,
+          cas: 'SMILES-Query',
+          metabolites
+        };
+      }
+
+      function executeDirectSmilesSearch(smilesStr, nameStr) {
+        const generated = generateMetabolitesFromSmiles(smilesStr, nameStr);
+        if (!generated) {
+          showToast('Please enter a valid organic SMILES string (e.g., CC(=O)Nc1ccc(O)cc1)');
+          return;
+        }
+        const key = generated.name;
+        DATASETS[key] = generated;
+        activeDrug = key;
+        activeCode = generated.metabolites[1]?.code || 'M0';
+        threadNotesByDrug[key] = `Generated in-silico via SMILES query (${smilesStr}) with ${generated.metabolites.length} predicted species.`;
+        document.getElementById('pred-precursor-input').value = generated.precursorMz.toFixed(4);
+        document.getElementById('smiles-input').value = smilesStr;
+        document.getElementById('drawer-smiles-readout').textContent = smilesStr;
+        document.getElementById('drawer-svg-box').innerHTML = renderStructureSvg(smilesStr, generated.name, true);
+        const explorerTabBtn = document.querySelector('[data-tab="explorer"]');
+        if (explorerTabBtn) explorerTabBtn.click();
+        renderAll();
+        showToast(`Generated ${generated.metabolites.length} metabolites for ${generated.name} (${generated.formula})`);
+      }
+
+      // Query PubChem PUG REST API by compound name to fetch Canonical / Isomeric SMILES automatically
+      async function fetchSmilesFromPubChem(compoundName, autoGenerate = true) {
+        const queryName = String(compoundName || '').trim();
+        if (!queryName) {
+          showToast('Enter a compound name to fetch SMILES from PubChem.');
+          return null;
+        }
+        const btn = document.getElementById('btn-pubchem-lookup');
+        const prevLabel = btn ? btn.textContent : 'PubChem';
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '...';
+        }
+        try {
+          const endpoint = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(
+            queryName
+          )}/property/CanonicalSMILES,IsomericSMILES,ConnectivitySMILES,Title/JSON`;
+          const res = await fetch(endpoint);
+          if (!res.ok) {
+            throw new Error(`PubChem returned HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          const props = data?.PropertyTable?.Properties?.[0];
+          const resolvedSmiles =
+            props?.CanonicalSMILES || props?.IsomericSMILES || props?.ConnectivitySMILES || '';
+          if (!resolvedSmiles) {
+            throw new Error('No SMILES found in PubChem record');
+          }
+          const resolvedTitle = props?.Title || queryName;
+          const nameInput = document.getElementById('global-compound-name');
+          const smiInput = document.getElementById('global-smiles-input');
+          if (nameInput) nameInput.value = resolvedTitle;
+          if (smiInput) smiInput.value = resolvedSmiles;
+          showToast(`Fetched SMILES from PubChem for ${resolvedTitle}`);
+          if (autoGenerate) {
+            executeDirectSmilesSearch(resolvedSmiles, resolvedTitle);
+          }
+          return resolvedSmiles;
+        } catch (err) {
+          showToast(`PubChem lookup failed (${err.message}). You can also paste SMILES directly.`);
+          return null;
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = prevLabel;
+          }
+        }
+      }
+
+      function computeFormulaStats(formulaStr, obsMz) {
+        const counts = {};
+        const rx = /([A-Z][a-z]?)(\d*)/g;
+        let m;
+        while ((m = rx.exec(String(formulaStr || '').replace(/\s+/g, ''))) !== null) {
+          if (!m[1]) continue;
+          const el = m[1];
+          const n = m[2] ? parseInt(m[2], 10) : 1;
+          if (ATOM_MASSES[el]) counts[el] = (counts[el] || 0) + n;
+        }
+        let neutral = 0;
+        for (const [el, cnt] of Object.entries(counts)) neutral += ATOM_MASSES[el] * cnt;
+        const mPlusH = neutral + PROTON_MASS;
+        const mMinusH = neutral - PROTON_MASS;
+        const c = counts.C || 0;
+        const h = (counts.H || 0) + (counts.F || 0) + (counts.Cl || 0) + (counts.Br || 0);
+        const n = (counts.N || 0) + (counts.P || 0);
+        const rdbe = c - h / 2 + n / 2 + 1;
+        const ppm = mPlusH > 0 ? ((parseFloat(obsMz) - mPlusH) / mPlusH) * 1e6 : 0;
+        return { neutral, mPlusH, mMinusH, rdbe, ppm };
+      }
+
+      function solveFormulas(targetMz, tolPpm) {
+        const neutralTarget = targetMz - PROTON_MASS;
+        const tolDa = (targetMz * tolPpm) / 1e6;
+        const out = [];
+        for (let c = 1; c <= 35; c++) {
+          const mC = c * ATOM_MASSES.C;
+          if (mC > neutralTarget + tolDa) break;
+          for (let n = 0; n <= 5; n++) {
+            const mCN = mC + n * ATOM_MASSES.N;
+            if (mCN > neutralTarget + tolDa) break;
+            for (let o = 0; o <= 15; o++) {
+              const mCNO = mCN + o * ATOM_MASSES.O;
+              if (mCNO > neutralTarget + tolDa) break;
+              for (let s = 0; s <= 2; s++) {
+                const mCNOS = mCNO + s * ATOM_MASSES.S;
+                if (mCNOS > neutralTarget + tolDa) break;
+                const rem = neutralTarget - mCNOS;
+                const estH = Math.round(rem / ATOM_MASSES.H);
+                for (let h = Math.max(1, estH - 1); h <= Math.min(60, estH + 1); h++) {
+                  const rdbe = c - h / 2 + n / 2 + 1;
+                  if (rdbe < 0 || Math.round(rdbe * 2) % 2 !== 0) continue;
+                  const exactIon = mCNOS + h * ATOM_MASSES.H + PROTON_MASS;
+                  const errDa = targetMz - exactIon;
+                  if (Math.abs(errDa) <= tolDa) {
+                    const formula = `C${c > 1 ? c : ''}H${h > 1 ? h : ''}${n ? 'N' + (n > 1 ? n : '') : ''}${o ? 'O' + (o > 1 ? o : '') : ''}${s ? 'S' + (s > 1 ? s : '') : ''}`;
+                    out.push({ formula, exactIon, errPpm: (errDa / exactIon) * 1e6, rdbe });
+                  }
+                }
+              }
+            }
+          }
+          if (out.length > 40) break;
+        }
+        return out.sort((a, b) => Math.abs(a.errPpm) - Math.abs(b.errPpm)).slice(0, 25);
+      }
+
+      function renderAll() {
+        const drug = DATASETS[activeDrug] || DATASETS.Bicyclol;
+        const q = (document.getElementById('metabolite-search')?.value || '').trim().toLowerCase();
+
+        // Populate Global Browser Table across all loaded compounds
+        const bq = (document.getElementById('browser-global-search')?.value || '').trim().toLowerCase();
+        const allRows = [];
+        Object.keys(DATASETS).forEach((dKey) => {
+          const dObj = DATASETS[dKey];
+          dObj.metabolites.forEach((m) => {
+            const hay = `${dKey} ${m.code} ${m.name} ${m.formula} ${m.pathway} ${m.enzyme} ${m.smiles}`.toLowerCase();
+            if (!bq || hay.includes(bq)) {
+              allRows.push({ dKey, dName: dObj.name, m });
+            }
+          });
+        });
+        const browserTbody = document.getElementById('browser-all-tbody');
+        if (browserTbody) {
+          browserTbody.innerHTML = allRows.length
+            ? allRows.map(({ dKey, dName, m }) => `
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-4 font-bold text-slate-900">${dName}</td>
+                  <td class="py-2.5 px-4 font-semibold text-slate-800">${m.code}: ${m.name}</td>
+                  <td class="py-2.5 px-4 font-mono">${m.formula} (${m.deltaMz >= 0 ? '+' : ''}${Number(m.deltaMz).toFixed(4)})</td>
+                  <td class="py-2.5 px-4 font-mono text-indigo-700 font-semibold">${Number(m.theoreticalMz).toFixed(4)}</td>
+                  <td class="py-2.5 px-4">${m.phase} • ${m.enzyme}</td>
+                  <td class="py-2.5 px-4 text-right">
+                    <button type="button" data-jump-drug="${dKey}" data-jump-code="${m.code}" class="jump-browser-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 cursor-pointer">
+                      Open
+                    </button>
+                  </td>
+                </tr>
+              `).join('')
+            : '<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">No matching compounds or metabolites found.</td></tr>';
+        }
+
+        // Compound Pills
+        const pillsWrap = document.getElementById('compound-pills');
+        if (pillsWrap) {
+          pillsWrap.innerHTML = Object.keys(DATASETS).map((k) => {
+            const active = k === activeDrug;
+            return `<button type="button" data-drug="${k}" class="drug-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${k}</button>`;
+          }).join('');
+        }
+
+        // Parent Summary Badges
+        const parentBadgesEl = document.getElementById('parent-summary-badges');
+        if (parentBadgesEl) {
+          parentBadgesEl.innerHTML = `
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold">${drug.formula}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-semibold">[M+H]+ ${drug.precursorMz.toFixed(4)}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">CAS ${drug.cas}</span>
+          `;
+        }
+
+        // Table Rows
+        const rows = drug.metabolites.filter((m) =>
+          !q || m.name.toLowerCase().includes(q) || m.code.toLowerCase().includes(q) || m.enzyme.toLowerCase().includes(q) || m.formula.toLowerCase().includes(q)
+        );
+        if (!rows.some(r => r.code === activeCode) && rows.length) activeCode = rows[0].code;
+
+        const explorerTitleEl = document.getElementById('explorer-table-title');
+        if (explorerTitleEl) {
+          explorerTitleEl.textContent = `${drug.name} — Identified Metabolites (${rows.length})`;
+        }
+        const metTbodyEl = document.getElementById('metabolites-tbody');
+        if (metTbodyEl) {
+          metTbodyEl.innerHTML = rows.map((m) => {
+            const ppm = ((m.observedMz - m.theoreticalMz) / m.theoreticalMz) * 1e6;
+            const selected = m.code === activeCode;
+            return `<tr data-code="${m.code}" class="met-row cursor-pointer transition ${selected ? 'bg-indigo-50/80' : 'hover:bg-slate-50'}">
+              <td class="py-3 px-4"><div class="font-bold text-slate-900">${m.code}: ${m.name}</div><div class="text-[11px] text-slate-500">${m.pathway} • ${m.enzyme}</div></td>
+              <td class="py-3 px-4 font-mono"><div class="font-semibold text-slate-800">${m.formula}</div><div class="text-[11px] ${m.deltaMz >= 0 ? 'text-emerald-700' : 'text-amber-700'}">${m.deltaMz >= 0 ? '+' : ''}${m.deltaMz.toFixed(4)} Da</div></td>
+              <td class="py-3 px-4 font-mono"><div class="text-slate-700">${m.theoreticalMz.toFixed(4)}</div><div class="text-indigo-700 font-semibold">${m.observedMz.toFixed(4)}</div></td>
+              <td class="py-3 px-4 font-mono"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${Math.abs(ppm) <= 5 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700'}">${ppm >= 0 ? '+' : ''}${ppm.toFixed(2)} ppm</span></td>
+              <td class="py-3 px-4 font-mono"><div class="text-slate-800">${m.rt.toFixed(2)} min</div><div class="text-[10px] font-sans font-semibold text-slate-500">${m.phase}</div></td>
+            </tr>`;
+          }).join('');
+        }
+
+        // Active Metabolite Inspector
+        const current = drug.metabolites.find(m => m.code === activeCode) || drug.metabolites[0];
+        const inspTitleEl = document.getElementById('inspector-title');
+        if (inspTitleEl) inspTitleEl.textContent = `${current.code}: ${current.name}`;
+        const inspSubEl = document.getElementById('inspector-subtitle');
+        if (inspSubEl) inspSubEl.textContent = `${current.formula} • RT ${current.rt.toFixed(2)} min • ${current.enzyme}`;
+        const inspSvgWrapEl = document.getElementById('inspector-svg-wrap');
+        if (inspSvgWrapEl) inspSvgWrapEl.innerHTML = renderStructureSvg(current.smiles, `${drug.name} (${current.code}) — ${current.formula}`, false);
+
+        // Neutral Loss Matches
+        const peaks = current.ions.map((pair) => {
+          const [mzStr, intStr] = pair.split(':');
+          return { mz: parseFloat(mzStr), intensity: parseFloat(intStr || '50') };
+        });
+        const nlMatches = [];
+        peaks.forEach((p) => {
+          const diff = current.theoreticalMz - p.mz;
+          NEUTRAL_LOSSES.forEach((r) => {
+            if (Math.abs(diff - r.loss) <= 0.015) {
+              nlMatches.push({ ...r, diff, ionMz: p.mz });
+            }
+          });
+        });
+
+        const nlFlagsEl = document.getElementById('inspector-nl-flags');
+        if (nlFlagsEl) {
+          nlFlagsEl.innerHTML = nlMatches.length
+            ? nlMatches.map(n => `<div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between"><span class="font-bold text-emerald-900">${n.label}</span><span class="font-mono font-semibold text-emerald-700">Δ ${n.diff.toFixed(4)} Da (ion ${n.ionMz.toFixed(4)})</span></div>`).join('')
+            : `<div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">No precursor-to-ion neutral loss match within ±15 mDa.</div>`;
+        }
+
+        // MS2 Bars
+        const ms2BarsEl = document.getElementById('inspector-ms2-bars');
+        if (ms2BarsEl) {
+          ms2BarsEl.innerHTML = peaks.map(p => `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-mono"><span class="font-bold text-slate-800">m/z ${p.mz.toFixed(4)}</span><span class="text-slate-500">${p.intensity.toFixed(0)}%</span></div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:${Math.min(100, p.intensity)}%"></div></div>
+            </div>
+          `).join('');
+        }
+
+        // Matrix Bars
+        const colors = { Plasma: 'bg-indigo-600', Urine: 'bg-emerald-500', Feces: 'bg-amber-500', 'Liver Tissue': 'bg-sky-600' };
+        const matBarsEl = document.getElementById('inspector-matrix-bars');
+        if (matBarsEl) {
+          matBarsEl.innerHTML = Object.entries(current.matrices).map(([mat, val]) => `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs"><span class="font-semibold text-slate-700">${mat}</span><span class="font-mono font-bold text-slate-900">${val.toFixed(1)}%</span></div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ${colors[mat] || 'bg-slate-700'} rounded-full" style="width:${Math.min(100, val)}%"></div></div>
+            </div>
+          `).join('');
+        }
+
+        // Predictor Table
+        const mod = document.getElementById('pred-module-select')?.value || 'AllHuman';
+        const baseMz = parseFloat(document.getElementById('pred-precursor-input')?.value || '') || drug.precursorMz;
+        const pFilter = (document.getElementById('pred-filter-input')?.value || '').trim().toLowerCase();
+        const useVal = Boolean(document.getElementById('pred-validation-toggle')?.checked);
+        const predPool = [
+          { id: 'BT1', rxn: 'Monohydroxylation (+O)', module: 'CYP450', enzyme: 'CYP3A4 / CYP2C9', shift: 15.99492, score: 0.94 },
+          { id: 'BT2', rxn: 'O-/N-Demethylation (-CH2)', module: 'CYP450', enzyme: 'CYP3A4 / CYP2E1', shift: -14.01565, score: 0.91 },
+          { id: 'BT3', rxn: 'O-/N-Glucuronidation (+C6H8O6)', module: 'Phase II', enzyme: 'UGT1A1 / UGT2B7', shift: 176.03209, score: 0.95 },
+          { id: 'BT4', rxn: 'O-Sulfation (+SO3)', module: 'Phase II', enzyme: 'SULT1A1 / SULT1E1', shift: 79.95682, score: 0.88 },
+          { id: 'BT5', rxn: 'Ester / Amide Hydrolysis (+H2O)', module: 'EC-Based', enzyme: 'CES1 / CES2', shift: 18.01057, score: 0.85 },
+          { id: 'BT6', rxn: 'Gut Deglucuronidation (-C6H8O6)', module: 'Gut', enzyme: 'Bacterial beta-Glucuronidase', shift: -176.03209, score: 0.89 },
+          { id: 'BT7', rxn: 'Spontaneous Dehydration / Lactonization (-H2O)', module: 'Abiotic', enzyme: 'Non-Enzymatic', shift: -18.01056, score: 0.82 },
+          { id: 'BT8', rxn: 'Dihydroxylation (+O2)', module: 'CYP450', enzyme: 'CYP3A4 (Broad)', shift: 31.98983, score: 0.54 }
+        ].filter((item) => {
+          const modOk = mod === 'AllHuman' ? item.module !== 'Abiotic' : item.module === mod;
+          const valOk = !useVal || item.score >= 0.70;
+          const txtOk = !pFilter || item.rxn.toLowerCase().includes(pFilter) || item.enzyme.toLowerCase().includes(pFilter);
+          return modOk && valOk && txtOk;
+        });
+
+        const predTbodyEl = document.getElementById('predictor-tbody');
+        if (predTbodyEl) {
+          predTbodyEl.innerHTML = predPool.map((p) => {
+            const pmz = baseMz + p.shift;
+            return `<tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-700">${p.id}</td>
+              <td class="py-2.5 px-4 font-bold text-slate-900">${p.rxn}</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">${p.module}</span> <span class="text-slate-600 ml-1">${p.enzyme}</span></td>
+              <td class="py-2.5 px-4 font-mono font-semibold">${p.shift >= 0 ? '+' : ''}${p.shift.toFixed(5)}</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">${pmz.toFixed(4)}</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-700">${(p.score * 100).toFixed(0)}%</td>
+              <td class="py-2.5 px-4 text-right"><button type="button" data-promote-rxn="${p.rxn}" data-promote-shift="${p.shift}" data-promote-mz="${pmz.toFixed(4)}" data-promote-enz="${p.enzyme}" class="promote-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">+ Promote</button></td>
+            </tr>`;
+          }).join('');
+        }
+
+        // Elemental Formula & Solver
+        const fInput = document.getElementById('formula-calc-input')?.value || '';
+        const obsMz = document.getElementById('formula-obs-mz')?.value || '';
+        const fStats = computeFormulaStats(fInput, obsMz);
+        const formulaCalcResultEl = document.getElementById('formula-calc-result');
+        if (formulaCalcResultEl) {
+          formulaCalcResultEl.innerHTML = `
+            <div class="flex justify-between"><span class="text-slate-400">Neutral Exact Mass:</span><span class="font-bold">${fStats.neutral.toFixed(5)} Da</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Theoretical [M+H]+:</span><span class="font-bold text-emerald-300">${fStats.mPlusH.toFixed(5)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Theoretical [M-H]-:</span><span class="font-bold text-sky-300">${fStats.mMinusH.toFixed(5)}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">RDBE (Rings + Double Bonds):</span><span class="font-bold text-indigo-300">${fStats.rdbe.toFixed(1)}</span></div>
+            <div class="flex justify-between pt-1 border-t border-slate-700"><span class="text-slate-400">Mass Error vs Observed:</span><span class="font-bold ${Math.abs(fStats.ppm) <= 5 ? 'text-emerald-300' : 'text-amber-300'}">${fStats.ppm >= 0 ? '+' : ''}${fStats.ppm.toFixed(2)} ppm</span></div>
+          `;
+        }
+
+        const sMz = parseFloat(document.getElementById('solver-mz-input')?.value || '') || 377.087;
+        const sPpm = parseFloat(document.getElementById('solver-ppm-input')?.value || '') || 5.0;
+        const solved = solveFormulas(sMz, sPpm);
+        const solverTbodyEl = document.getElementById('solver-tbody');
+        if (solverTbodyEl) {
+          solverTbodyEl.innerHTML = solved.length
+            ? solved.map((c) => `<tr class="hover:bg-slate-50"><td class="py-2 px-3 font-bold text-slate-900">${c.formula}</td><td class="py-2 px-3 text-indigo-700">${c.exactIon.toFixed(5)}</td><td class="py-2 px-3 ${Math.abs(c.errPpm) <= 2 ? 'text-emerald-700 font-bold' : 'text-amber-700'}">${c.errPpm >= 0 ? '+' : ''}${c.errPpm.toFixed(2)}</td><td class="py-2 px-3">${c.rdbe.toFixed(1)}</td></tr>`).join('')
+            : '<tr><td colspan="4" class="py-4 px-3 text-center font-sans text-slate-400">No closed-shell formulas matched within tolerance.</td></tr>';
+        }
+
+        // Cross-Matrix Studio
+        const matrixTitleEl = document.getElementById('matrix-studio-title');
+        if (matrixTitleEl) {
+          matrixTitleEl.textContent = `Cross-Matrix Compartmental Heatmap — ${drug.name}`;
+        }
+        const matrixTbodyEl = document.getElementById('matrix-tbody');
+        if (matrixTbodyEl) {
+          matrixTbodyEl.innerHTML = drug.metabolites.map((m) => {
+            const cell = (v) => {
+              const cls = v >= 75 ? 'bg-emerald-700 text-white font-bold' : v >= 50 ? 'bg-emerald-500 text-white font-bold' : v >= 25 ? 'bg-emerald-200 text-emerald-950 font-semibold' : 'bg-emerald-50 text-emerald-800';
+              return `<td class="py-3 px-4 text-center"><div class="mx-auto w-20 py-1.5 rounded-lg font-mono text-xs ${cls}">${v.toFixed(1)}%</div></td>`;
+            };
+            return `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold text-slate-900">${m.code}: ${m.name}</td><td class="py-3 px-4 text-slate-600">${m.pathway} (${m.enzyme})</td>${cell(m.matrices.Plasma)}${cell(m.matrices.Urine)}${cell(m.matrices.Feces)}${cell(m.matrices['Liver Tissue'])}</tr>`;
+          }).join('');
+        }
+
+        // 58 Rules Grid
+        const rq = (document.getElementById('rule-filter-input')?.value || '').trim().toLowerCase();
+        const rulesGridEl = document.getElementById('rules-grid');
+        if (rulesGridEl) {
+          rulesGridEl.innerHTML = RULES_58.filter(r => !rq || r.name.toLowerCase().includes(rq) || String(r.shift).includes(rq) || r.moiety.toLowerCase().includes(rq) || r.note.toLowerCase().includes(rq)).map(r => `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="flex items-center justify-between gap-2"><span class="font-bold text-slate-900">${r.id}: ${r.name}</span><span class="font-mono font-bold text-indigo-700">${r.shift >= 0 ? '+' : ''}${r.shift.toFixed(5)} Da</span></div>
+              <div class="text-[10px] font-bold uppercase text-emerald-700">${r.phase} • Moiety: ${r.moiety}</div>
+              <p class="text-slate-600 leading-relaxed">${r.note}</p>
+            </div>
+          `).join('');
+        }
+
+        const notesEl = document.getElementById('compound-notes-textarea');
+        if (notesEl) notesEl.value = threadNotesByDrug[activeDrug] || '';
+
+        renderExperimentalMatcher();
+      }
+
+      // Parse .mgf, .msp, or .mzML files into standardized MS/MS scan objects
+      function decodeMzmlBinaryArray(base64Str, is64Bit) {
+        try {
+          const clean = String(base64Str || '').replace(/\s+/g, '');
+          if (!clean) return [];
+          const bin = atob(clean);
+          const len = bin.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+          const view = new DataView(bytes.buffer);
+          const step = is64Bit ? 8 : 4;
+          const out = [];
+          for (let off = 0; off + step <= len; off += step) {
+            out.push(is64Bit ? view.getFloat64(off, true) : view.getFloat32(off, true));
+          }
+          return out;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function parseExperimentalMs2File(text, fileName = 'upload.mgf') {
+        const lower = fileName.toLowerCase();
+        const scans = [];
+
+        if (lower.endsWith('.mzml') || text.includes('<mzML')) {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(text, 'application/xml');
+          const spectra = Array.from(doc.getElementsByTagName('spectrum'));
+          spectra.forEach((spec, idx) => {
+            const cvParams = Array.from(spec.getElementsByTagName('cvParam'));
+            const msLevelParam = cvParams.find((p) => p.getAttribute('name') === 'ms level');
+            if (msLevelParam && msLevelParam.getAttribute('value') !== '2') return;
+
+            const selIonParam = cvParams.find((p) => p.getAttribute('name') === 'selected ion m/z');
+            const rtParam = cvParams.find((p) => p.getAttribute('name') === 'scan start time');
+            const precMz = selIonParam ? parseFloat(selIonParam.getAttribute('value')) : NaN;
+            if (isNaN(precMz)) return;
+
+            let rtMin = rtParam ? parseFloat(rtParam.getAttribute('value')) : 0;
+            const unitName = (rtParam?.getAttribute('unitName') || '').toLowerCase();
+            if (unitName.includes('second')) rtMin = rtMin / 60;
+
+            let mzArr = [];
+            let intArr = [];
+            const binArrays = Array.from(spec.getElementsByTagName('binaryDataArray'));
+            binArrays.forEach((ba) => {
+              const bParams = Array.from(ba.getElementsByTagName('cvParam'));
+              const isMz = bParams.some((p) => p.getAttribute('name') === 'm/z array');
+              const isInt = bParams.some((p) => p.getAttribute('name') === 'intensity array');
+              const is64 = bParams.some((p) => p.getAttribute('name') === '64-bit float');
+              const binEl = ba.getElementsByTagName('binary')[0];
+              if (binEl && binEl.textContent) {
+                const decoded = decodeMzmlBinaryArray(binEl.textContent, is64);
+                if (isMz) mzArr = decoded;
+                if (isInt) intArr = decoded;
+              }
+            });
+
+            const maxInt = intArr.length ? Math.max(...intArr, 1) : 1;
+            const peaks = mzArr
+              .map((m, i) => ({ mz: m, intensity: intArr[i] ? (intArr[i] / maxInt) * 100 : 50 }))
+              .sort((a, b) => b.intensity - a.intensity)
+              .slice(0, 12);
+
+            scans.push({
+              scanId: spec.getAttribute('id') || `Scan_${idx + 1}`,
+              precursorMz: precMz,
+              rt: Number(rtMin.toFixed(2)),
+              peaks
+            });
+          });
+        } else {
+          // .mgf or .msp parser
+          const blocks = text.split(/BEGIN IONS/i).slice(1);
+          blocks.forEach((blk, idx) => {
+            const endIdx = blk.search(/END IONS/i);
+            const body = endIdx >= 0 ? blk.slice(0, endIdx) : blk;
+            const lines = body.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+            let title = `Scan_${idx + 1}`;
+            let pepmass = NaN;
+            let rtMin = 0;
+            const rawPeaks = [];
+
+            lines.forEach((line) => {
+              if (line.startsWith('TITLE=')) title = line.slice(6).trim();
+              else if (line.startsWith('PEPMASS=')) pepmass = parseFloat(line.slice(8).trim().split(/\s+/)[0]);
+              else if (line.startsWith('RTINSECONDS=')) rtMin = parseFloat(line.slice(12).trim()) / 60;
+              else if (line.startsWith('RT=')) rtMin = parseFloat(line.slice(3).trim());
+              else if (/^\d/.test(line)) {
+                const parts = line.split(/\s+/);
+                const m = parseFloat(parts[0]);
+                const inten = parseFloat(parts[1] || '50');
+                if (!isNaN(m)) rawPeaks.push({ mz: m, intensity: inten });
+              }
+            });
+
+            if (!isNaN(pepmass)) {
+              const maxInt = rawPeaks.length ? Math.max(...rawPeaks.map((p) => p.intensity), 1) : 1;
+              const peaks = rawPeaks
+                .map((p) => ({ mz: p.mz, intensity: (p.intensity / maxInt) * 100 }))
+                .sort((a, b) => b.intensity - a.intensity)
+                .slice(0, 12);
+              scans.push({
+                scanId: title.slice(0, 28),
+                precursorMz: pepmass,
+                rt: Number(rtMin.toFixed(2)),
+                peaks
+              });
+            }
+          });
+        }
+        return scans;
+      }
+
+      function renderExperimentalMatcher() {
+        const drug = DATASETS[activeDrug] || DATASETS.Bicyclol;
+        const lbl = document.getElementById('exp-active-drug-label');
+        if (lbl) lbl.textContent = drug.name;
+
+        const tolPpm = parseFloat(document.getElementById('exp-ppm-tol')?.value || '10') || 10;
+        const adductShift = parseFloat(document.getElementById('exp-adduct-mode')?.value || '0') || 0;
+        const filterMode = document.getElementById('exp-filter-status')?.value || 'all';
+
+        const evaluated = experimentalScans.map((scan) => {
+          let bestMet = null;
+          let bestAbsPpm = Infinity;
+          let signedPpm = 0;
+          drug.metabolites.forEach((m) => {
+            const targetMz = Number(m.theoreticalMz) + adductShift;
+            const ppm = ((scan.precursorMz - targetMz) / targetMz) * 1e6;
+            if (Math.abs(ppm) <= tolPpm && Math.abs(ppm) < bestAbsPpm) {
+              bestAbsPpm = Math.abs(ppm);
+              signedPpm = ppm;
+              bestMet = m;
+            }
+          });
+          return { ...scan, matchedMet: bestMet, ppmError: signedPpm };
+        });
+
+        const matchedCount = evaluated.filter((s) => s.matchedMet).length;
+        const strip = document.getElementById('exp-summary-strip');
+        if (strip) {
+          strip.innerHTML = `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] text-slate-500 font-semibold">Loaded MS2 Scans</div>
+              <div class="text-lg font-extrabold font-mono text-slate-900 mt-0.5">${evaluated.length}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[11px] text-emerald-800 font-semibold">Matched to ${drug.name}</div>
+              <div class="text-lg font-extrabold font-mono text-emerald-900 mt-0.5">${matchedCount}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-[11px] text-indigo-800 font-semibold">Mass Window</div>
+              <div class="text-lg font-extrabold font-mono text-indigo-900 mt-0.5">±${tolPpm.toFixed(1)} ppm</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] text-slate-500 font-semibold">Candidate Targets</div>
+              <div class="text-lg font-extrabold font-mono text-slate-900 mt-0.5">${drug.metabolites.length}</div>
+            </div>
+          `;
+        }
+
+        const visible = evaluated.filter((s) => {
+          if (filterMode === 'matched') return Boolean(s.matchedMet);
+          if (filterMode === 'unmatched') return !s.matchedMet;
+          return true;
+        });
+
+        const tbody = document.getElementById('exp-matches-tbody');
+        if (tbody) {
+          tbody.innerHTML = visible.length
+            ? visible
+                .map((s, idx) => {
+                  const topIons = s.peaks
+                    .slice(0, 4)
+                    .map((p) => `${p.mz.toFixed(4)} (${p.intensity.toFixed(0)}%)`)
+                    .join(', ');
+                  return `<tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-4 font-mono font-bold text-slate-800">${s.scanId}</td>
+                    <td class="py-2.5 px-4 font-mono font-bold text-indigo-700">${s.precursorMz.toFixed(4)}</td>
+                    <td class="py-2.5 px-4 font-mono text-slate-700">${s.rt.toFixed(2)}</td>
+                    <td class="py-2.5 px-4 font-mono text-[11px] text-slate-600">${topIons || '—'}</td>
+                    <td class="py-2.5 px-4">
+                      ${
+                        s.matchedMet
+                          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${s.matchedMet.code}: ${s.matchedMet.name}</span>`
+                          : '<span class="text-slate-400">No hit within window</span>'
+                      }
+                    </td>
+                    <td class="py-2.5 px-4 font-mono font-semibold ${
+                      s.matchedMet ? 'text-emerald-700' : 'text-slate-400'
+                    }">${s.matchedMet ? `${s.ppmError >= 0 ? '+' : ''}${s.ppmError.toFixed(2)} ppm` : '—'}</td>
+                    <td class="py-2.5 px-4 text-right">
+                      ${
+                        s.matchedMet
+                          ? `<button type="button" data-apply-scan-idx="${idx}" class="apply-exp-scan-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">Apply &amp; View</button>`
+                          : ''
+                      }
+                    </td>
+                  </tr>`;
+                })
+                .join('')
+            : '<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400">Upload an .mgf / .mzML file or click "Load Demo .mgf Run" to align real-time MS/MS scans with in-silico metabolites.</td></tr>';
+        }
+      }
+
+      function applyScanToMetabolite(scan, targetMet) {
+        if (!scan || !targetMet) return;
+        targetMet.observedMz = Number(scan.precursorMz.toFixed(4));
+        if (scan.rt > 0) targetMet.rt = scan.rt;
+        if (scan.peaks && scan.peaks.length) {
+          targetMet.productIons = scan.peaks
+            .slice(0, 6)
+            .map((p) => `${p.mz.toFixed(4)}:${Math.max(1, Math.round(p.intensity))}`);
+        }
+      }
+
+      // Event Delegation
+      document.addEventListener('click', (e) => {
+        const topNavBtn = e.target.closest('.top-nav-btn');
+        if (topNavBtn) {
+          const section = topNavBtn.dataset.topNav;
+          document.querySelectorAll('.top-nav-btn').forEach((b) => {
+            const isAct = b.dataset.topNav === section;
+            b.className = isAct
+              ? 'top-nav-btn px-2.5 py-1 rounded-md font-semibold bg-indigo-600 text-white cursor-pointer'
+              : 'top-nav-btn px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:bg-slate-800 hover:text-white cursor-pointer';
+          });
+          ['browser', 'download', 'about', 'contact'].forEach((s) => {
+            const el = document.getElementById('top-panel-' + s);
+            if (el) el.classList.toggle('hidden', s !== section);
+          });
+          const mainWs = document.getElementById('home-main-workspace');
+          if (mainWs) {
+            mainWs.classList.toggle('hidden', section === 'browser' || section === 'about' || section === 'contact');
+          }
+          return;
+        }
+
+        const jumpBtn = e.target.closest('.jump-browser-btn');
+        if (jumpBtn) {
+          activeDrug = jumpBtn.dataset.jumpDrug;
+          activeCode = jumpBtn.dataset.jumpCode;
+          const homeBtn = document.querySelector('[data-top-nav="home"]');
+          if (homeBtn) homeBtn.click();
+          const expTab = document.querySelector('[data-tab="explorer"]');
+          if (expTab) expTab.click();
+          renderAll();
+          return;
+        }
+
+        const browserTabCard = e.target.closest('.browser-tab-card');
+        if (browserTabCard) {
+          const targetTab = browserTabCard.dataset.browserOpenTab;
+          const homeBtn = document.querySelector('[data-top-nav="home"]');
+          if (homeBtn) homeBtn.click();
+          const tabEl = document.querySelector(`[data-tab="${targetTab}"]`);
+          if (tabEl) tabEl.click();
+          return;
+        }
+
+        const pill = e.target.closest('.drug-pill');
+        if (pill) {
+          activeDrug = pill.dataset.drug;
+          activeCode = DATASETS[activeDrug].metabolites[1]?.code || DATASETS[activeDrug].metabolites[0].code;
+          document.getElementById('pred-precursor-input').value = DATASETS[activeDrug].precursorMz.toFixed(4);
+          renderAll();
+          return;
+        }
+        const row = e.target.closest('.met-row');
+        if (row) {
+          activeCode = row.dataset.code;
+          renderAll();
+          return;
+        }
+        const tabBtn = e.target.closest('.main-tab');
+        if (tabBtn) {
+          document.querySelectorAll('.main-tab').forEach(b => {
+            b.className = 'main-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer';
+          });
+          tabBtn.className = 'main-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-2xs cursor-pointer';
+          ['explorer', 'predictor', 'sketcher', 'elemental', 'matrix', 'rules', 'expdata'].forEach(t => {
+            const panel = document.getElementById('panel-' + t);
+            if (panel) panel.classList.toggle('hidden', t !== tabBtn.dataset.tab);
+          });
+          return;
+        }
+        const applyScanBtn = e.target.closest('.apply-exp-scan-btn');
+        if (applyScanBtn) {
+          const tolPpm = parseFloat(document.getElementById('exp-ppm-tol')?.value || '10') || 10;
+          const adductShift = parseFloat(document.getElementById('exp-adduct-mode')?.value || '0') || 0;
+          const drug = DATASETS[activeDrug];
+          const idx = parseInt(applyScanBtn.dataset.applyScanIdx, 10);
+          const filterMode = document.getElementById('exp-filter-status')?.value || 'all';
+          const evaluated = experimentalScans.map((scan) => {
+            let bestMet = null;
+            let bestAbsPpm = Infinity;
+            drug.metabolites.forEach((m) => {
+              const targetMz = Number(m.theoreticalMz) + adductShift;
+              const ppm = ((scan.precursorMz - targetMz) / targetMz) * 1e6;
+              if (Math.abs(ppm) <= tolPpm && Math.abs(ppm) < bestAbsPpm) {
+                bestAbsPpm = Math.abs(ppm);
+                bestMet = m;
+              }
+            });
+            return { ...scan, matchedMet: bestMet };
+          }).filter((s) => (filterMode === 'matched' ? s.matchedMet : filterMode === 'unmatched' ? !s.matchedMet : true));
+
+          const chosen = evaluated[idx];
+          if (chosen && chosen.matchedMet) {
+            applyScanToMetabolite(chosen, chosen.matchedMet);
+            activeCode = chosen.matchedMet.code;
+            document.querySelector('[data-tab="explorer"]')?.click();
+            renderAll();
+            showToast(`Synced experimental MS2 scan (${chosen.precursorMz.toFixed(4)}) to ${chosen.matchedMet.code}`);
+          }
+          return;
+        }
+        const storyBtn = e.target.closest('.story-btn');
+        if (storyBtn) {
+          const key = storyBtn.dataset.story;
+          if (key === 'demethyl-gluc') { activeDrug = 'Bicyclol'; activeCode = 'M3'; }
+          if (key === 'statin-lactone') { activeDrug = 'Atorvastatin'; activeCode = 'M2'; }
+          if (key === 'flavonoid-sulfate') { activeDrug = 'Quercetin'; activeCode = 'M2'; }
+          renderAll();
+          showToast('Loaded guided analytical story');
+          return;
+        }
+        const quickSmiBtn = e.target.closest('.quick-smiles-btn');
+        if (quickSmiBtn) {
+          document.getElementById('global-smiles-input').value = quickSmiBtn.dataset.qsmiles;
+          document.getElementById('global-compound-name').value = quickSmiBtn.dataset.qname;
+          executeDirectSmilesSearch(quickSmiBtn.dataset.qsmiles, quickSmiBtn.dataset.qname);
+          return;
+        }
+        const presetSmi = e.target.closest('.preset-smi');
+        if (presetSmi) {
+          document.getElementById('smiles-input').value = presetSmi.dataset.smiles;
+          document.getElementById('drawer-smiles-readout').textContent = presetSmi.dataset.smiles;
+          document.getElementById('drawer-svg-box').innerHTML = renderStructureSvg(presetSmi.dataset.smiles, presetSmi.dataset.sname, true);
+          return;
+        }
+        const prom = e.target.closest('.promote-btn');
+        if (prom) {
+          const drug = DATASETS[activeDrug];
+          const nextCode = 'M' + drug.metabolites.length;
+          const pmz = parseFloat(prom.dataset.promoteMz);
+          drug.metabolites.push({
+            code: nextCode,
+            name: `${drug.name} ${prom.dataset.promoteRxn.split(' (')[0]}`,
+            formula: `${drug.formula} (Pred)`,
+            deltaMz: parseFloat(prom.dataset.promoteShift),
+            theoreticalMz: pmz,
+            observedMz: pmz,
+            rt: 7.5,
+            phase: prom.dataset.promoteRxn.includes('Glucuron') || prom.dataset.promoteRxn.includes('Sulf') ? 'Phase II' : 'Phase I',
+            enzyme: prom.dataset.promoteEnz,
+            pathway: prom.dataset.promoteRxn,
+            smiles: drug.metabolites[0].smiles,
+            ions: [`${(pmz - 18.0106).toFixed(4)}:100`],
+            matrices: { Plasma: 60.0, Urine: 70.0, Feces: 40.0, 'Liver Tissue': 75.0 }
+          });
+          renderAll();
+          showToast(`Promoted ${prom.dataset.promoteRxn} as ${nextCode}`);
+          return;
+        }
+      });
+
+      onClickById('btn-send-to-sketcher', () => {
+        const drug = DATASETS[activeDrug];
+        const current = drug.metabolites.find(m => m.code === activeCode) || drug.metabolites[0];
+        const smiInput = document.getElementById('smiles-input');
+        const readout = document.getElementById('drawer-smiles-readout');
+        const svgBox = document.getElementById('drawer-svg-box');
+        if (smiInput) smiInput.value = current.smiles;
+        if (readout) readout.textContent = current.smiles;
+        if (svgBox) svgBox.innerHTML = renderStructureSvg(current.smiles, `${drug.name} (${current.code})`, true);
+        document.querySelector('[data-tab="sketcher"]')?.click();
+      });
+
+      onClickById('btn-render-smiles', () => {
+        const val = document.getElementById('smiles-input')?.value.trim() || '';
+        const readout = document.getElementById('drawer-smiles-readout');
+        const svgBox = document.getElementById('drawer-svg-box');
+        if (readout) readout.textContent = val;
+        if (svgBox) svgBox.innerHTML = renderStructureSvg(val, 'Custom SMILES Structure', true);
+      });
+
+      onClickById('btn-copy-smiles', () => {
+        const val = document.getElementById('smiles-input')?.value.trim() || '';
+        navigator.clipboard?.writeText(val);
+        showToast('Copied SMILES to clipboard');
+      });
+
+      onClickById('btn-apply-smiles-met', () => {
+        const val = document.getElementById('smiles-input')?.value.trim() || '';
+        const drug = DATASETS[activeDrug];
+        const current = drug.metabolites.find(m => m.code === activeCode) || drug.metabolites[0];
+        current.smiles = val;
+        document.querySelector('[data-tab="explorer"]')?.click();
+        renderAll();
+        showToast(`Applied SMILES structure to ${current.code}`);
+      });
+
+      onClickById('btn-sync-pred-drug', () => {
+        const predMzEl = document.getElementById('pred-precursor-input');
+        if (predMzEl) predMzEl.value = DATASETS[activeDrug].precursorMz.toFixed(4);
+        renderAll();
+        showToast(`Synced predictor with ${activeDrug}`);
+      });
+
+      onClickById('btn-save-notes', () => {
+        const notesEl = document.getElementById('compound-notes-textarea');
+        if (notesEl) threadNotesByDrug[activeDrug] = notesEl.value;
+        showToast(`Saved research note for ${activeDrug}`);
+      });
+
+      onClickById('btn-run-smiles-search', () => {
+        const smi = document.getElementById('global-smiles-input')?.value.trim() || '';
+        const cname = document.getElementById('global-compound-name')?.value.trim() || '';
+        if (!smi && cname) {
+          fetchSmilesFromPubChem(cname, true);
+          return;
+        }
+        executeDirectSmilesSearch(smi, cname);
+      });
+
+      onClickById('btn-pubchem-lookup', () => {
+        const cname = document.getElementById('global-compound-name')?.value.trim() || '';
+        fetchSmilesFromPubChem(cname, true);
+      });
+
+      document.getElementById('global-compound-name')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const cname = document.getElementById('global-compound-name')?.value.trim() || '';
+          const smi = document.getElementById('global-smiles-input')?.value.trim() || '';
+          if (cname && !smi) {
+            fetchSmilesFromPubChem(cname, true);
+          } else {
+            executeDirectSmilesSearch(smi, cname);
+          }
+        }
+      });
+
+      document.getElementById('global-smiles-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const smi = document.getElementById('global-smiles-input')?.value.trim() || '';
+          const cname = document.getElementById('global-compound-name')?.value.trim() || '';
+          executeDirectSmilesSearch(smi, cname);
+        }
+      });
+
+      document.getElementById('gloryx-csv-file-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          importGloryxOrCustomCsvText(ev.target?.result || '', file.name);
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('exp-ms2-file-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          experimentalScans = parseExperimentalMs2File(String(ev.target?.result || ''), file.name);
+          renderExperimentalMatcher();
+          showToast(`Parsed ${experimentalScans.length} MS/MS scans from ${file.name}`);
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      onClickById('btn-load-demo-mgf', () => {
+        const drug = DATASETS[activeDrug] || DATASETS.Bicyclol;
+        const demoBlocks = drug.metabolites
+          .map((m, idx) => {
+            const simObs = (Number(m.theoreticalMz) + (idx % 2 === 0 ? 0.0004 : -0.0003)).toFixed(4);
+            const peakLines = (m.ions || ['150.0000:100'])
+              .map((p) => {
+                const [mz, inten] = p.split(':');
+                return `${mz} ${(parseFloat(inten || '50') * 120).toFixed(1)}`;
+              })
+              .join('\n');
+            return `BEGIN IONS\nTITLE=${drug.name}_LCMS_${m.code}\nPEPMASS=${simObs}\nRTINSECONDS=${(Number(m.rt) * 60).toFixed(1)}\n${peakLines}\nEND IONS`;
+          })
+          .join('\n\n');
+        experimentalScans = parseExperimentalMs2File(demoBlocks, `${drug.name}_Demo.mgf`);
+        renderExperimentalMatcher();
+        showToast(`Loaded ${experimentalScans.length} simulated LC-MS/MS scans (.mgf) for ${drug.name}`);
+      });
+
+      onClickById('btn-apply-all-exp-matches', () => {
+        const drug = DATASETS[activeDrug];
+        const tolPpm = parseFloat(document.getElementById('exp-ppm-tol')?.value || '10') || 10;
+        const adductShift = parseFloat(document.getElementById('exp-adduct-mode')?.value || '0') || 0;
+        let updated = 0;
+        experimentalScans.forEach((scan) => {
+          let bestMet = null;
+          let bestAbsPpm = Infinity;
+          drug.metabolites.forEach((m) => {
+            const targetMz = Number(m.theoreticalMz) + adductShift;
+            const ppm = ((scan.precursorMz - targetMz) / targetMz) * 1e6;
+            if (Math.abs(ppm) <= tolPpm && Math.abs(ppm) < bestAbsPpm) {
+              bestAbsPpm = Math.abs(ppm);
+              bestMet = m;
+            }
+          });
+          if (bestMet) {
+            applyScanToMetabolite(scan, bestMet);
+            updated++;
+          }
+        });
+        renderAll();
+        showToast(`Applied ${updated} matched experimental MS/MS scans to ${drug.name}`);
+      });
+
+      document.getElementById('exp-ppm-tol')?.addEventListener('input', renderExperimentalMatcher);
+      document.getElementById('exp-adduct-mode')?.addEventListener('change', renderExperimentalMatcher);
+      document.getElementById('exp-filter-status')?.addEventListener('change', renderExperimentalMatcher);
+
+      onClickById('btn-export-csv', () => {
+        const drug = DATASETS[activeDrug] || DATASETS.Bicyclol;
+        const headers = ['Code,Name,Formula,Delta_mz,Theoretical_mz,Observed_mz,Error_ppm,RT_min,Phase,Enzyme,Pathway,SMILES'];
+        const rows = drug.metabolites.map((m) => {
+          const ppm = (((m.observedMz - m.theoreticalMz) / m.theoreticalMz) * 1e6).toFixed(2);
+          return `${m.code},"${m.name}",${m.formula},${m.deltaMz},${m.theoreticalMz},${m.observedMz},${ppm},${m.rt},${m.phase},"${m.enzyme}","${m.pathway}","${m.smiles || ''}"`;
+        });
+        downloadFile(headers.concat(rows).join('\n'), `RaviMetID_${drug.name}_Summary_20261130.csv`, 'text/csv;charset=utf-8;');
+      });
+
+      onClickById('btn-export-tsv', () => {
+        const drug = DATASETS[activeDrug] || DATASETS.Bicyclol;
+        const headers = ['Code\tName\tFormula\tDelta_mz\tTheoretical_mz\tObserved_mz\tError_ppm\tRT_min\tPhase\tEnzyme\tPathway'];
+        const rows = drug.metabolites.map((m) => {
+          const ppm = (((m.observedMz - m.theoreticalMz) / m.theoreticalMz) * 1e6).toFixed(2);
+          return `${m.code}\t${m.name}\t${m.formula}\t${m.deltaMz}\t${m.theoreticalMz}\t${m.observedMz}\t${ppm}\t${m.rt}\t${m.phase}\t${m.enzyme}\t${m.pathway}`;
+        });
+        downloadFile(headers.concat(rows).join('\n'), `RaviMetID_${drug.name}_Summary_20261130.tsv`, 'text/tab-separated-values;charset=utf-8;');
+      });
+
+      onClickById('btn-export-json', () => {
+        const drug = DATASETS[activeDrug] || DATASETS.Bicyclol;
+        const payload = {
+          tool: 'RaviMetID Studio: Free LC-MS/MS Metabolite Identification Tool',
+          author: 'Ravi Adinarayan Somabattini',
+          date: '20261130',
+          dataset: drug,
+          researchNote: threadNotesByDrug[activeDrug] || '',
+          experimentalMatchesCount: experimentalScans.length
+        };
+        downloadFile(JSON.stringify(payload, null, 2), `RaviMetID_${drug.name}_Snapshot_20261130.json`, 'application/json;charset=utf-8;');
+      });
+
+      onClickById('btn-export-matrix-csv', () => {
+        const drug = DATASETS[activeDrug] || DATASETS.Bicyclol;
+        const headers = ['Code,Name,Pathway,Enzyme,Plasma_Pct,Urine_Pct,Feces_Pct,Liver_Tissue_Pct'];
+        const rows = drug.metabolites.map(
+          (m) => `${m.code},"${m.name}","${m.pathway}","${m.enzyme}",${m.matrices.Plasma},${m.matrices.Urine},${m.matrices.Feces},${m.matrices['Liver Tissue']}`
+        );
+        downloadFile(headers.concat(rows).join('\n'), `RaviMetID_${drug.name}_Matrix_20261130.csv`, 'text/csv;charset=utf-8;');
+      });
+
+      onClickById('btn-export-met-svg', () => {
+        const svgEl = document.querySelector('#inspector-svg-wrap svg');
+        if (!svgEl) return;
+        downloadFile(new XMLSerializer().serializeToString(svgEl), `RaviMetID_${activeDrug}_${activeCode}_20261130.svg`, 'image/svg+xml');
+      });
+
+      document.getElementById('metabolite-search')?.addEventListener('input', renderAll);
+      document.getElementById('formula-calc-input')?.addEventListener('input', renderAll);
+      document.getElementById('formula-obs-mz')?.addEventListener('input', renderAll);
+      document.getElementById('solver-mz-input')?.addEventListener('input', renderAll);
+      document.getElementById('solver-ppm-input')?.addEventListener('input', renderAll);
+      document.getElementById('rule-filter-input')?.addEventListener('input', renderAll);
+      document.getElementById('pred-module-select')?.addEventListener('change', renderAll);
+      document.getElementById('pred-precursor-input')?.addEventListener('input', renderAll);
+      document.getElementById('pred-filter-input')?.addEventListener('input', renderAll);
+      document.getElementById('pred-validation-toggle')?.addEventListener('change', renderAll);
+
+      document.getElementById('browser-global-search')?.addEventListener('input', renderAll);
+      onClickById('dl-btn-csv', () => document.getElementById('btn-export-csv')?.click());
+      onClickById('dl-btn-tsv', () => document.getElementById('btn-export-tsv')?.click());
+      onClickById('dl-btn-matrix', () => document.getElementById('btn-export-matrix-csv')?.click());
+      onClickById('dl-btn-json', () => document.getElementById('btn-export-json')?.click());
+      onClickById('dl-btn-cite', () => {
+        navigator.clipboard?.writeText('Somabattini, R. A. (2026). RaviMetID Studio: Free LC-MS/MS Metabolite Identification Tool (v1.0.0) [Client-Side Software]. Department of Natural Products, NIPER Kolkata. 2026-11-30.');
+        showToast('Copied RaviMetID Studio citation to clipboard');
+      });
+      onClickById('dl-btn-rules', () => {
+        const csv = ['Rule_ID,Reaction,Exact_Shift_Da,Moiety,Classification,Notes']
+          .concat(RULES_58.map((r) => `${r.id},"${r.name}",${r.shift},"${r.moiety}","${r.phase}","${r.note}"`))
+          .join('\n');
+        downloadFile(csv, 'RaviMetID_58_Biotransformation_Rules_20261130.csv', 'text/csv;charset=utf-8;');
+      });
+      onClickById('btn-send-contact-note', () => {
+        const sender = document.getElementById('contact-sender-input')?.value.trim() || 'Anonymous Researcher';
+        const msg = document.getElementById('contact-message-input')?.value.trim() || '';
+        const draft = `To: Ravi Adinarayan Somabattini (RaviMetID Studio)\nFrom: ${sender}\n\n${msg}`;
+        navigator.clipboard?.writeText(draft);
+        showToast('Copied contact draft to clipboard');
+      });
+
+      onClickById('btn-export-drawer-svg', () => {
+        const svgEl = document.querySelector('#drawer-svg-box svg');
+        if (!svgEl) return;
+        downloadFile(new XMLSerializer().serializeToString(svgEl), `RaviMetID_Structure_${activeDrug}_20261130.svg`, 'image/svg+xml');
+      });
+
+      const initialSmi = document.getElementById('smiles-input')?.value || '';
+      const initialReadout = document.getElementById('drawer-smiles-readout');
+      const initialBox = document.getElementById('drawer-svg-box');
+      if (initialReadout) initialReadout.textContent = initialSmi;
+      if (initialBox) initialBox.innerHTML = renderStructureSvg(initialSmi, 'Quercetin', true);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
