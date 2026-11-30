@@ -1930,24 +1930,140 @@
       }
 
       // Parse .mgf, .msp, or .mzML files into standardized MS/MS scan objects
-      function decodeMzmlBinaryArray(base64Str, is64Bit) {
-        try {
-          const clean = String(base64Str || '').replace(/\s+/g, '');
-          if (!clean) return [];
-          const bin = atob(clean);
-          const len = bin.length;
-          const bytes = new Uint8Array(len);
-          for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-          const view = new DataView(bytes.buffer);
-          const step = is64Bit ? 8 : 4;
-          const out = [];
-          for (let off = 0; off + step <= len; off += step) {
-            out.push(is64Bit ? view.getFloat64(off, true) : view.getFloat32(off, true));
-          }
-          return out;
-        } catch (e) {
-          return [];
+    async function decodeMzmlBinaryArray(base64Str, is64Bit, isZlib = false) {
+  try {
+    const clean = String(base64Str || '').replace(/\s+/g, '');
+    if (!clean) return [];
+    const bin = atob(clean);
+    let bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+    if (isZlib && typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate');
+      const writer = ds.writable.getWriter();
+      writer.write(bytes);
+      writer.close();
+      const buf = await new Response(ds.readable).arrayBuffer();
+      bytes = new Uint8Array(buf);
+    }
+
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const step = is64Bit ? 8 : 4;
+    const out = [];
+    for (let off = 0; off + step <= view.byteLength; off += step) {
+      out.push(is64Bit ? view.getFloat64(off, true) : view.getFloat32(off, true));
+    }
+    return out;
+  } catch (e) {
+    return [];
+  }
+}
+
+async function parseExperimentalMs2File(text, fileName = 'upload.mgf') {
+  const lower = String(fileName || '').toLowerCase();
+  const scans = [];
+
+  if (lower.endsWith('.mzml') || text.includes('<mzML')) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(text, 'application/xml');
+    if (doc.querySelector('parsererror')) return [];
+    const spectra = Array.from(doc.getElementsByTagName('spectrum'));
+
+    for (let idx = 0; idx < spectra.length; idx++) {
+      const spec = spectra[idx];
+      const cvParams = Array.from(spec.getElementsByTagName('cvParam'));
+      const msLevelParam = cvParams.find(
+        (p) => p.getAttribute('accession') === 'MS:1000511' || /ms level/i.test(p.getAttribute('name') || '')
+      );
+      const level = msLevelParam ? parseInt(msLevelParam.getAttribute('value'), 10) : 2;
+      if (level !== 2) continue;
+
+      const selIonParam =
+        spec.querySelector('precursorList cvParam[accession="MS:1000744"]') ||
+        spec.querySelector('precursorList cvParam[name*="selected ion m/z" i]') ||
+        cvParams.find((p) => p.getAttribute('accession') === 'MS:1000744' || /selected ion m\/z/i.test(p.getAttribute('name') || ''));
+      const precMz = selIonParam ? parseFloat(selIonParam.getAttribute('value')) : NaN;
+      if (!Number.isFinite(precMz)) continue;
+
+      const rtParam = cvParams.find(
+        (p) => p.getAttribute('accession') === 'MS:1000016' || /scan start time/i.test(p.getAttribute('name') || '')
+      );
+      let rtMin = rtParam ? parseFloat(rtParam.getAttribute('value')) : 0;
+      const unitName = (rtParam?.getAttribute('unitName') || '').toLowerCase();
+      if (Number.isFinite(rtMin) && unitName.includes('sec')) rtMin = rtMin / 60;
+
+      let mzArr = [];
+      let intArr = [];
+      const binArrays = Array.from(spec.getElementsByTagName('binaryDataArray'));
+      for (const ba of binArrays) {
+        const bParams = Array.from(ba.getElementsByTagName('cvParam'));
+        const isMz = bParams.some((p) => p.getAttribute('accession') === 'MS:1000514' || /m\/z array/i.test(p.getAttribute('name') || ''));
+        const isInt = bParams.some((p) => p.getAttribute('accession') === 'MS:1000515' || /intensity array/i.test(p.getAttribute('name') || ''));
+        const is64 = bParams.some((p) => p.getAttribute('accession') === 'MS:1000523' || /64-bit/i.test(p.getAttribute('name') || ''));
+        const isZlib = bParams.some((p) => p.getAttribute('accession') === 'MS:1000574' || /zlib/i.test(p.getAttribute('name') || ''));
+        const binEl = ba.getElementsByTagName('binary')[0];
+        if (binEl && binEl.textContent) {
+          const decoded = await decodeMzmlBinaryArray(binEl.textContent, is64, isZlib);
+          if (isMz) mzArr = decoded;
+          if (isInt) intArr = decoded;
         }
+      }
+
+      const maxInt = intArr.length ? Math.max(...intArr, 1) : 1;
+      const peaks = mzArr
+        .map((m, i) => ({ mz: m, intensity: intArr[i] ? (intArr[i] / maxInt) * 100 : 50 }))
+        .filter((p) => Number.isFinite(p.mz) && p.mz > 0)
+        .sort((a, b) => b.intensity - a.intensity)
+        .slice(0, 12);
+
+      scans.push({
+        scanId: spec.getAttribute('id') || `Scan_${idx + 1}`,
+        precursorMz: precMz,
+        rt: Number.isFinite(rtMin) ? Number(rtMin.toFixed(2)) : 0,
+        peaks
+      });
+    }
+  } else {
+    const blocks = text.split(/BEGIN IONS/i).slice(1);
+    blocks.forEach((blk, idx) => {
+      const endIdx = blk.search(/END IONS/i);
+      const body = endIdx >= 0 ? blk.slice(0, endIdx) : blk;
+      const lines = body.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      let title = `Scan_${idx + 1}`;
+      let pepmass = NaN;
+      let rtMin = 0;
+      const rawPeaks = [];
+
+      lines.forEach((line) => {
+        if (/^TITLE=/i.test(line)) title = line.replace(/^TITLE=/i, '').trim();
+        else if (/^PEPMASS=/i.test(line)) pepmass = parseFloat(line.replace(/^PEPMASS=/i, '').trim().split(/[\s,;]+/)[0]);
+        else if (/^RTINSECONDS=/i.test(line)) rtMin = parseFloat(line.replace(/^RTINSECONDS=/i, '').trim()) / 60;
+        else if (/^RT=/i.test(line)) rtMin = parseFloat(line.replace(/^RT=/i, '').trim());
+        else if (/^\d/.test(line)) {
+          const parts = line.split(/[\s,;]+/);
+          const m = parseFloat(parts[0]);
+          const inten = parseFloat(parts[1] || '50');
+          if (Number.isFinite(m) && m > 0) rawPeaks.push({ mz: m, intensity: Number.isFinite(inten) ? inten : 50 });
+        }
+      });
+
+      if (Number.isFinite(pepmass)) {
+        const maxInt = rawPeaks.length ? Math.max(...rawPeaks.map((p) => p.intensity), 1) : 1;
+        const peaks = rawPeaks
+          .map((p) => ({ mz: p.mz, intensity: (p.intensity / maxInt) * 100 }))
+          .sort((a, b) => b.intensity - a.intensity)
+          .slice(0, 12);
+        scans.push({
+          scanId: title.slice(0, 28),
+          precursorMz: pepmass,
+          rt: Number.isFinite(rtMin) ? Number(rtMin.toFixed(2)) : 0,
+          peaks
+        });
+      }
+    });
+  }
+  return scans;
+}
       }
 
       function parseExperimentalMs2File(text, fileName = 'upload.mgf') {
@@ -2395,18 +2511,15 @@
         e.target.value = '';
       });
 
-      document.getElementById('exp-ms2-file-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          experimentalScans = parseExperimentalMs2File(String(ev.target?.result || ''), file.name);
-          renderExperimentalMatcher();
-          showToast(`Parsed ${experimentalScans.length} MS/MS scans from ${file.name}`);
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
+      document.getElementById('exp-ms2-file-input')?.addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const text = await file.text();
+  experimentalScans = await parseExperimentalMs2File(text, file.name);
+  renderExperimentalMatcher();
+  showToast(`Parsed ${experimentalScans.length} MS/MS scans from ${file.name}`);
+  e.target.value = '';
+});
 
       onClickById('btn-load-demo-mgf', () => {
         const drug = DATASETS[activeDrug] || DATASETS.Bicyclol;
